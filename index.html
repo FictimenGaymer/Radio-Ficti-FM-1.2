@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ficti FM 1.2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<meta name="theme-color" content="#0a0319">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Rajdhani:wght@500;700&display=swap">
+<style>
+:root{--tx:#fdeaff;--mut:#b99ee0;--card:rgba(22,8,48,.74);--line:rgba(255,43,214,.32);--a1:#ff2bd6;--a2:#8b5cf6;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html[data-blk=manana]{--a1:#ff9a3c;--a2:#ff2e93}
+html[data-blk=tarde]{--a1:#27e8ff;--a2:#5b7bff}
+html[data-blk=noche]{--a1:#ff2bd6;--a2:#8b5cf6}
+html[data-blk=madrugada]{--a1:#7b7bff;--a2:#27e8ff}
+html[data-blk=todo]{--a1:#ff2bd6;--a2:#27e8ff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 70% at 50% 0,#3a0a5e 0,#14052e 45%,#07020f 100%) fixed;color:var(--tx);font:500 16px Rajdhani,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+.sun{position:fixed;left:50%;top:6%;width:min(70vw,320px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(#ffe45e,var(--a1) 55%,var(--a2));-webkit-mask:linear-gradient(#000 55%,transparent 55% 60%,#000 60% 68%,transparent 68% 74%,#000 74% 82%,transparent 82% 88%,#000 88%);mask:linear-gradient(#000 55%,transparent 55% 60%,#000 60% 68%,transparent 68% 74%,#000 74% 82%,transparent 82% 88%,#000 88%);opacity:.5;pointer-events:none;z-index:-1}
+.grid{position:fixed;left:-50%;right:-50%;bottom:0;height:42vh;background:linear-gradient(transparent,rgba(139,92,246,.35)),repeating-linear-gradient(90deg,var(--a2) 0 1px,transparent 1px 48px),repeating-linear-gradient(0deg,var(--a1) 0 1px,transparent 1px 36px);transform:perspective(300px) rotateX(62deg);transform-origin:bottom;opacity:.4;pointer-events:none;z-index:-1}
+.app{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.logo{font:800 26px Orbitron,Rajdhani,sans-serif;letter-spacing:.14em;color:#fff;text-shadow:0 0 6px var(--a1),0 0 18px var(--a1),0 0 38px var(--a2)}
+.logo span{color:var(--a1);margin-left:6px}.logo i{font:500 11px Orbitron,sans-serif;color:var(--a2);margin-left:6px;text-shadow:none}
+.top{display:flex;align-items:center;gap:10px;font:500 14px Orbitron,sans-serif;color:var(--a2)}
+.air{padding:3px 8px;border:1px solid var(--mut);border-radius:6px;color:var(--mut);font-size:11px;letter-spacing:.12em}
+.air.on{color:#fff;border-color:#ff3860;background:#ff3860;box-shadow:0 0 14px #ff3860;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.55}}
+.deck,.lib{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.45),0 0 28px color-mix(in srgb,var(--a1) 22%,transparent)}
+.lib{margin-top:14px}
+.chip{display:inline-block;padding:5px 12px;border-radius:999px;border:1px solid var(--a1);color:#fff;font-weight:700;font-size:13px;background:color-mix(in srgb,var(--a1) 18%,transparent);box-shadow:0 0 12px color-mix(in srgb,var(--a1) 55%,transparent)}
+canvas{width:100%;height:84px;display:block;margin:10px 0 6px}
+.dial{position:relative;height:30px;border-radius:10px;background:linear-gradient(90deg,var(--a1),var(--a2));overflow:hidden}
+.dial i{position:absolute;bottom:0;width:2px;background:rgba(255,255,255,.65)}
+.needle{position:absolute;top:0;bottom:0;width:4px;background:#fff;box-shadow:0 0 10px #fff,0 0 22px var(--a1);left:10%;transition:left .9s}
+.freq{text-align:center;font:800 34px Orbitron,sans-serif;margin:8px 0 2px;color:#fff;text-shadow:0 0 8px var(--a1),0 0 24px var(--a1)}
+.now{text-align:center;font-weight:700;font-size:20px;min-height:26px;line-height:1.15}
+.art{text-align:center;color:var(--mut);min-height:20px;font-size:15px}
+.onair{text-align:center;font-size:13px;color:var(--a1);min-height:18px;font-weight:700;letter-spacing:.08em}
+input[type=range]{width:100%;accent-color:var(--a1);margin:6px 0}
+.time{display:flex;justify-content:space-between;color:var(--mut);font:500 12px Orbitron,sans-serif}
+.ctl{display:flex;justify-content:center;align-items:center;gap:14px;margin:8px 0}
+button,.btn{border:1px solid var(--line);border-radius:14px;padding:11px 15px;font:700 15px Rajdhani,system-ui,sans-serif;background:rgba(255,255,255,.06);color:var(--tx);cursor:pointer;transition:.15s}
+button:active,.btn:active{transform:scale(.96)}
+button.main{width:70px;height:70px;border-radius:50%;font-size:26px;background:linear-gradient(135deg,var(--a1),var(--a2));border:0;color:#fff;box-shadow:0 0 22px var(--a1)}
+button.on{background:color-mix(in srgb,var(--a1) 30%,transparent);border-color:var(--a1)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+select,input[type=search]{flex:1;min-width:0;width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;font:600 15px Rajdhani,system-ui,sans-serif;background:rgba(10,3,25,.7);color:var(--tx)}
+.load{display:block;text-align:center;margin-top:8px;width:100%}
+textarea{width:100%;border-radius:12px;border:1px solid var(--line);background:rgba(10,3,25,.7);color:var(--tx);padding:8px;font-size:13px;margin:8px 0}
+.list{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.it{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid transparent}
+.it.cur{border-color:var(--a1);box-shadow:0 0 12px color-mix(in srgb,var(--a1) 45%,transparent)}
+.it .tt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.bk{display:flex;gap:2px}.bk button{padding:2px 5px;font-size:13px;border:0;background:none;opacity:.3}.bk button.on{opacity:1;background:none}
+.empty{text-align:center;color:var(--mut);padding:16px 6px}
+.tools{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.tools summary{cursor:pointer;font-weight:700;color:var(--a2)}.it.ban .tt{text-decoration:line-through;opacity:.45}.bk button{padding:2px 3px}
+html[data-blk=euro]{--a1:#00f0ff;--a2:#ff2bd6}
+.selbar{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:8px}.it input[type=checkbox]{width:20px;height:20px;accent-color:var(--a1);flex:none}
+</style>
+</head>
+<body>
+<div class="sun"></div><div class="grid"></div>
+<div class="app">
+ <header><div class="logo">FICTI<span>FM</span><i>1.2</i></div><div class="top"><span id="clock">--:--</span><span class="air" id="air">ON AIR</span></div></header>
+ <section class="deck">
+  <div class="row" style="margin:0;justify-content:space-between;align-items:center"><span class="chip" id="mood">📻 Ficti FM</span><small id="count" style="color:var(--mut)">0 canciones</small></div>
+  <canvas id="viz" width="360" height="84"></canvas>
+  <div class="dial" id="dial"><div class="needle" id="needle"></div></div>
+  <div class="freq" id="freq">--.- FM</div>
+  <div class="now" id="now">Carga tus canciones</div>
+  <div class="art" id="art"></div>
+  <div class="onair" id="onair"></div>
+  <div class="art" id="toast" style="min-height:18px;font-size:13px"></div>
+  <input type="range" id="seek" min="0" max="1000" value="0">
+  <div class="time"><span id="t1">0:00</span><span id="t2">0:00</span></div>
+  <div class="ctl"><button id="prev">⏮</button><button class="main" id="play">▶</button><button id="next">⏭</button></div>
+  <input type="range" id="vol" min="0" max="100" value="90" aria-label="Volumen">
+  <div class="row"><button id="shuf" class="on">🔀 Aleatorio</button><button id="dj" class="on">🎙️ Locutor</button><button id="fav" title="Favorita (suena más seguido)">⭐</button><button id="ban" title="Ocultar esta canción">🚫</button></div>
+  <div class="row"><select id="blk"><option value="auto">⏰ Automático por hora</option><option value="manana">☀️ Mañana</option><option value="tarde">🌤️ Tarde</option><option value="noche">🌙 Noche</option><option value="madrugada">🌌 Madrugada</option><option value="euro">🏎️ Eurobeat</option><option value="todo">📻 Todas</option></select></div>
+  <div class="row"><select id="style"><option value="auto">Estilo: Automático por horario</option><option value="energico">Estilo: Energético</option><option value="nocturno">Estilo: Nocturno suave</option><option value="coqueto">Estilo: Coqueto</option></select><button id="test">🔊 Probar</button></div>
+  <div class="row"><select id="voice"></select></div>
+  <details class="tools"><summary>🧰 Herramientas</summary>
+   <div class="row"><select id="sleep"><option value="0">😴 Temporizador: apagado</option><option value="15">Apagar en 15 min</option><option value="30">Apagar en 30 min</option><option value="60">Apagar en 1 hora</option><option value="90">Apagar en 1.5 horas</option></select></div>
+   <div class="row"><select id="every"><option value="1">🎙️ Locutor: cada canción</option><option value="2">Locutor: cada 2 canciones</option><option value="3">Locutor: cada 3 canciones</option><option value="5">Locutor: cada 5 canciones</option></select></div>
+   <div class="row"><select id="euro"><option value="0">🏎️ Eurobeat en la noche: nada</option><option value="10">Eurobeat en la noche: poco (10%)</option><option value="20">Eurobeat en la noche: normal (20%)</option><option value="35">Eurobeat en la noche: bastante (35%)</option></select></div>
+   <div class="row"><button id="favonly">⭐ Solo favoritas</button><button id="wl">🔆 Pantalla activa</button></div>
+   <button class="load" id="pend">📝 Mis audios grabados: qué falta (opcional)</button>
+   <div class="art" style="font-size:12px;text-align:left;margin-top:6px">ℹ️ Con la pantalla apagada o fuera de la página, el navegador no deja hablar a la voz del locutor, pero la música sigue sola. Con audios grabados propios (carpeta o zip) el locutor sí habla en segundo plano.</div>
+   <textarea id="bk" rows="3" placeholder="Copia de seguridad: pulsa Exportar y guarda el texto. Para restaurar, pégalo aquí y pulsa Importar."></textarea>
+   <div class="row"><button id="bkx">Exportar ajustes</button><button id="bki">Importar ajustes</button></div>
+  </details>
+ </section>
+ <section class="lib">
+  <div class="art" id="saved"></div>
+  <div class="row"><input type="search" id="q" placeholder="🔎 Buscar canción o artista…"></div>
+  <div class="row"><button id="selmode">☑️ Seleccionar varias</button></div>
+  <div id="selbar" class="selbar" hidden>
+   <div class="art" id="selcount">0 seleccionadas</div>
+   <div class="row"><button id="selall">Todos los resultados</button><button id="selnone">Limpiar</button><button id="selfav">⭐</button><button id="selban">🚫</button></div>
+   <div class="row"><select id="selact"><option value="move">Dejar solo en</option><option value="add">Agregar también a</option><option value="del">Quitar de</option></select><select id="selblk"><option value="manana">☀️ Mañana</option><option value="tarde">🌤️ Tarde</option><option value="noche" selected>🌙 Noche</option><option value="madrugada">🌌 Madrugada</option><option value="euro">🏎️ Eurobeat</option></select></div>
+   <button class="load" id="selgo">Aplicar a las seleccionadas</button>
+  </div>
+  <label class="btn load">📂 Elegir carpeta de canciones <input id="folder" type="file" webkitdirectory multiple hidden></label>
+  <label class="btn load">📁 Cargar zip, canciones o voces <input id="file" type="file" accept=".zip,audio/*" multiple hidden></label>
+  <button class="load" id="lbtn">📋 Lista y duraciones</button>
+  <div id="lst" hidden><textarea id="ltxt" readonly rows="10"></textarea><button id="copy" class="load">Copiar lista</button></div>
+  <button id="del" class="load">🗑 Borrar canciones guardadas</button>
+  <div class="list" id="list"></div>
+ </section>
+</div>
+<audio id="au"></audio>
+<script>
+const $=s=>document.querySelector(s);
+const au=$('#au');
+let tracks=[],cur=-1,order=[],pos=-1,shuffle=true,dj=true,busy=false;
+const MIME={mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',wav:'audio/wav',flac:'audio/flac'};
+const EXT=/\.(mp3|m4a|aac|ogg|wav|flac)$/i;
+
+for(let i=0;i<=20;i++){const d=document.createElement('i');d.style.left=(i*5)+'%';d.style.height=(i%5?10:22)+'px';$('#dial').appendChild(d)}
+
+function parse(name){
+  let c=name.split('/').pop().replace(/\.[^.]+$/,'').replace(/^\d+[\s.\-_]+/,'').replace(/_/g,' ').trim();
+  const p=c.split(' - ');
+  return p.length>1?{artist:p[0].trim(),title:p.slice(1).join(' - ').trim()}:{artist:'',title:c};
+}
+function fmt(s){if(!isFinite(s))return'0:00';s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+async function addFiles(files){
+  $('#onair').textContent='Cargando canciones…';
+  for(const f of files){
+    if(/\.zip$/i.test(f.name)){
+      try{
+        const z=await JSZip.loadAsync(f);
+        const ents=Object.values(z.files).filter(e=>!e.dir&&EXT.test(e.name)&&!e.name.includes('__MACOSX'));
+        for(const e of ents){
+          const ext=e.name.split('.').pop().toLowerCase();
+          const b=await e.async('blob');
+          const blZ=new Blob([b],{type:MIME[ext]||'audio/mpeg'});addTrack({...parse(e.name),name:e.name.split('/').pop().replace(/\.[^.]+$/,'')},blZ);
+        }
+      }catch(err){$('#onair').textContent='No pude leer ese zip';}
+    }else if(f.type.startsWith('audio/')||EXT.test(f.name)){
+      addTrack({...parse(f.name),name:f.name.replace(/\.[^.]+$/,'')},f);
+    }
+  }
+  $('#onair').textContent='';
+  rebuild();
+  if(cur<0&&tracks.length)startRadio();
+  await Promise.all(pend);pend.length=0;
+  $('#saved').textContent=saveFail?'⚠️ No pude guardar todas (poco espacio en el dispositivo)':savedMsg();
+  await durs();
+  refreshList();
+}
+function rebuild(){
+  $('#count').textContent=tracks.length+' canciones';
+  const L=$('#list');L.innerHTML='';
+  if(!tracks.length){L.innerHTML='<div class="empty">Sube un zip con tus canciones.</div>';return}
+  makeOrder();const inSet=new Set(order);
+  tracks.forEach((t,i)=>{
+    if(!inSet.has(i))return;
+    const d=document.createElement('div');d.className='it'+(i===cur?' cur':'');
+    d.textContent=(t.artist?t.artist+' – ':'')+t.title;
+    d.onclick=()=>{stopSay();pos=order.indexOf(i);playIdx(i,false)};
+    L.appendChild(d);
+  });
+  makeOrder();
+}
+function makeOrder(){
+  const bk=curBlock();
+  let idx=tracks.map((_,i)=>i).filter(i=>bk==='todo'||blocksOf(tracks[i]).includes(bk));
+  if(idx.length<3)idx=tracks.map((_,i)=>i);
+  order=idx;
+  if(shuffle)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  pos=order.indexOf(cur);
+  updateMood(order.length);
+}
+function startRadio(){pos=-1;goNext(false)}
+
+/* ---- Locutor ---- */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function intro(t){const s=intro0(t);return Math.random()<.6?s.replace(/\.$/,'!'):s}
+function intro0(t){
+  const a=t.artist,n=t.title;
+  return a?pick([
+    `Y ahora, directo para ti, ${a} con ${n}.`,
+    `Súbele al volumen, que viene ${n}, de ${a}.`,
+    `Esto está en tu radio favorita. ${a}, con ${n}.`,
+    `No te vayas a ningún lado, porque suena ${n}, de ${a}.`,
+    `Siguiente parada: ${a}. La rola se llama ${n}.`,
+    `Prepárate, que ${a} llega con ${n}.`
+  ]):pick([
+    `Y ahora, suena ${n}.`,
+    `Súbele, que viene ${n}.`,
+    `Siguiente en tu radio: ${n}.`,
+    `Prepárate para ${n}.`
+  ]);
+}
+function outro(t){
+  if(!t)return'';
+  const a=t.artist||t.title;
+  return pick([
+    `Eso fue ${a}.`,`Qué rola, ${a}.`,`Eso estuvo buenísimo.`,`Te escuchaste ${a} en tu radio.`,`Sin parar, así es esto.`
+  ]);
+}
+function filler(){
+  if(Math.random()<.5){const L=BLK[curBlock()];if(L)return pick(L)}
+  const h=new Date();
+  const hora=h.getHours()+' con '+String(h.getMinutes()).padStart(2,'0')+' minutos';
+  return pick([
+    `Son las ${hora}. Hidrátate, que la música no se detiene.`,
+    `Recuerda: la mejor música es la que tú eliges.`,
+    `Esta es tu estación, sin comerciales, sin pausas, solo tus canciones.`,
+    `Si estás escuchando esto, vas a tener un gran día.`,
+    `Un saludo para todos los que nos escuchan en este momento. Ustedes son lo máximo.`,
+    `Dedicado a ti, sí, a ti que estás ahí escuchando.`,
+    `Aquí no hay anuncios, solo buena vibra. Sigue con nosotros.`
+  ]);
+}
+let seq=0,sayId=0,voiceName='',styleName='energico';
+const STYLES={energico:{r:1.12,p:1.0},nocturno:{r:.92,p:.82},coqueto:{r:.97,p:1.12}};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function bestVoice(){
+  const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  if(voiceName){const m=vs.find(v=>v.name===voiceName);if(m)return m}
+  const sc=v=>(/natural|neural|online|premium|enhanced|google/i.test(v.name)?10:0)+(/es[-_]MX/i.test(v.lang)?3:/es[-_]US/i.test(v.lang)?2:0)+(v.localService?0:1)-(/compact/i.test(v.name)?5:0);
+  return vs.sort((a,b)=>sc(b)-sc(a))[0]||null;
+}
+function speakOne(text,r,p,v){
+  return new Promise(res=>{
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=v?v.lang:'es-MX';if(v)u.voice=v;
+    u.rate=r;u.pitch=p;u.volume=1;
+    let d=false;const end=()=>{if(!d){d=true;res()}};
+    u.onend=end;u.onerror=end;setTimeout(end,12000);
+    speechSynthesis.speak(u);
+  });
+}
+async function say(text,force){
+  if(!('speechSynthesis' in window)||!text||(!force&&!dj))return;
+  speechSynthesis.cancel();
+  const my=++sayId,S=STYLES[styleName]||STYLES.energico,v=bestVoice();
+  const cs=text.split(/(?<=[.,!?:;])\s+/).filter(Boolean);
+  for(let k=0;k<cs.length;k++){
+    if(my!==sayId)return;
+    const c=cs[k];
+    let r=S.r*(1+(Math.random()-.5)*.08),p=S.p*(1+(Math.random()-.5)*.08);
+    if(k===0){r*=1.05;p*=1.04}
+    if(k===cs.length-1){r*=.93;p*=.96}
+    if(/!$/.test(c)){p*=1.06;r*=1.04}
+    await speakOne(c,Math.min(2,Math.max(.5,r)),Math.min(2,Math.max(.1,p)),v);
+    const e=c.slice(-1);
+    await wait(e==='.'?320:e==='!'?260:e==='?'?300:170);
+  }
+}
+function stopSay(){sayId++;seq++;busy=false;speechSynthesis.cancel();au.volume=$('#vol').value/100;$('#onair').textContent=''}
+function fadeTo(v){const s=au.volume;let k=0;const id=setInterval(()=>{k++;au.volume=Math.min(1,Math.max(0,s+(v-s)*k/20));if(k>=20)clearInterval(id)},60)}
+function fillVoices(){
+  const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  $('#voice').innerHTML='<option value="">Voz automática (la mejor)</option>'+vs.map(v=>`<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');
+}
+
+/* ---- Reproducción ---- */
+async function playIdx(i,spoken){
+  cur=i;const t=tracks[i];
+  au.src=t.url;
+  $('#now').textContent=disp(t).t;
+  $('#art').textContent=disp(t).a;
+  const f=(88+(i*7.3)%19.9).toFixed(1);
+  $('#freq').textContent=f+' FM';
+  $('#needle').style.left=(5+((f-88)/20)*88)+'%';
+  [...document.querySelectorAll('.it')].forEach((e,k)=>e.classList.toggle('cur',k===i));
+  try{await au.play()}catch(e){}
+  $('#play').textContent=au.paused?'▶':'⏸';
+}
+async function goNext(speak=true){
+  if(!tracks.length||busy)return;
+  busy=true;
+  const my=++seq;
+  const prev=tracks[cur];
+  pos=(pos+1)%order.length;
+  const i=order[pos],t=tracks[i];
+  const vol0=$('#vol').value/100;
+  if(dj&&(speak!==false||cur<0)){
+    $('#onair').textContent='🔴 EN VIVO';
+    if(cur>=0){
+      au.pause();
+      let pre=outro(prev);
+      if(Math.random()<.35)pre+=' '+filler();
+      await sayK('pre',prev,pre);
+    }else await sayK('pre',null,'Bienvenido a Ficti 1.2 FM.');
+    if(my!==seq)return;
+    busy=false;
+    au.volume=vol0*.22;
+    const pl=playIdx(i,true);
+    await sayK('intro',t,intro(t));
+    if(my!==seq)return;
+    fadeTo(vol0);
+    $('#onair').textContent='';
+    await pl;
+    return;
+  }
+  busy=false;
+  au.volume=vol0;
+  await playIdx(i,true);
+}
+function goPrev(){
+  if(!tracks.length)return;
+  pos=(pos-1+order.length)%order.length;
+  playIdx(order[pos],false);
+}
+
+au.addEventListener('ended',()=>onEnded());
+au.addEventListener('timeupdate',()=>{
+  $('#t1').textContent=fmt(au.currentTime);$('#t2').textContent=fmt(au.duration);
+  if(au.duration)$('#seek').value=Math.floor(au.currentTime/au.duration*1000);
+});
+$('#seek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+$('#vol').oninput=e=>{au.volume=e.target.value/100};
+au.volume=.9;
+$('#play').onclick=()=>{
+  if(!tracks.length)return;
+  if(cur<0){startRadio();return}
+  if(au.paused){au.play();$('#play').textContent='⏸'}else{au.pause();$('#play').textContent='▶'}
+};
+$('#next').onclick=()=>{stopSay();goNext(dj)};
+$('#prev').onclick=()=>{stopSay();goPrev()};
+$('#shuf').onclick=e=>{shuffle=!shuffle;e.target.classList.toggle('on',shuffle);makeOrder()};
+$('#dj').onclick=e=>{dj=!dj;e.target.classList.toggle('on',dj);if(!dj){sayId++;speechSynthesis.cancel()}};
+$('#file').onchange=e=>addFiles([...e.target.files]);
+au.addEventListener('pause',()=>{$('#play').textContent='▶'});
+au.addEventListener('play',()=>{$('#play').textContent='⏸'});
+function getDur(url){return new Promise(res=>{const a=new Audio();a.preload='metadata';let d=false;const done=v=>{if(d)return;d=true;a.removeAttribute('src');res(v)};a.onloadedmetadata=()=>done(a.duration);a.onerror=()=>done(0);setTimeout(()=>done(0),8000);a.src=url})}
+async function durs(){let k=0;for(const t of tracks){if(t.dur==null)t.dur=await getDur(t.url);k++;$('#count').textContent='⏱ '+k+'/'+tracks.length}$('#count').textContent=tracks.length+' canciones'}
+function listText(){
+  const tot=tracks.reduce((s,t)=>s+(t.dur||0),0);
+  return tracks.map((t,i)=>`${i+1}. ${t.name} (${fmt(t.dur||0)}) [${blocksOf(t).join(', ')||'sin clasificar'}]`).join('\n')+`\n\nTotal: ${tracks.length} canciones, ${Math.floor(tot/3600)} h ${Math.floor(tot%3600/60)} min`;
+}
+function refreshList(){$('#ltxt').value=tracks.length?listText():'Aún no hay canciones cargadas.'}
+$('#lbtn').onclick=()=>{const l=$('#lst');l.hidden=!l.hidden;refreshList()};
+$('#copy').onclick=async()=>{const x=$('#ltxt');try{await navigator.clipboard.writeText(x.value);$('#copy').textContent='¡Copiado!'}catch(e){x.select();document.execCommand('copy');$('#copy').textContent='Copiado (si no, mantén presionado y copia)'}setTimeout(()=>$('#copy').textContent='Copiar lista',2500)};
+$('#folder').onchange=e=>addFiles([...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true})));
+let saveFail=false,delArm=false;const pend=[];
+const DB=new Promise(res=>{try{const r=indexedDB.open('mi-radio',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'name'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+function dbPut(rec){return DB.then(d=>new Promise(r=>{if(!d){saveFail=true;return r()}try{const tx=d.transaction('songs','readwrite');tx.objectStore('songs').put(rec);tx.oncomplete=()=>r();tx.onerror=tx.onabort=()=>{saveFail=true;r()}}catch(e){saveFail=true;r()}}))}
+function dbAll(){return DB.then(d=>new Promise(r=>{if(!d)return r([]);try{const q=d.transaction('songs').objectStore('songs').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}}))}
+function dbClear(){return DB.then(d=>new Promise(r=>{if(!d)return r();try{const tx=d.transaction('songs','readwrite');tx.objectStore('songs').clear();tx.oncomplete=tx.onerror=tx.onabort=()=>r()}catch(e){r()}}))}
+function addTrack(meta,blob){if(VOXRX.test(meta.name)){VOX[meta.name.toUpperCase()]=URL.createObjectURL(blob);pend.push(dbPut({name:meta.name,blob,vox:1}));return}if(tracks.some(x=>x.name===meta.name))return;tracks.push({...meta,blob,url:URL.createObjectURL(blob)});pend.push(dbPut({...meta,blob}))}
+$('#del').onclick=async()=>{
+  if(!delArm){delArm=true;$('#del').textContent='¿Seguro? Toca otra vez para borrar todo';setTimeout(()=>{delArm=false;$('#del').textContent='🗑 Borrar canciones guardadas'},4000);return}
+  delArm=false;stopSay();au.pause();await dbClear();
+  tracks.forEach(t=>URL.revokeObjectURL(t.url));tracks=[];cur=-1;order=[];
+  rebuild();$('#now').textContent='Carga tus canciones';$('#art').textContent='';
+  $('#saved').textContent='Sin canciones guardadas';refreshList();$('#del').textContent='🗑 Borrar canciones guardadas';
+};
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+(async()=>{
+  const recs=await dbAll();
+  if(!recs.length){$('#saved').textContent='Aún no hay canciones guardadas';return}
+  recs.sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true}));
+  for(const r of recs){if(r.vox)VOX[r.name.toUpperCase()]=URL.createObjectURL(r.blob);else tracks.push({artist:r.artist,title:r.title,name:r.name,blob:r.blob,url:URL.createObjectURL(r.blob)})}
+  rebuild();
+  $('#saved').textContent=savedMsg();
+  if(!restoreState())$('#now').textContent='Toca ▶ para empezar la radio';
+  await durs();refreshList();
+})();
+const BL={manana:['☀️ Mañana','Buena onda para arrancar'],tarde:['🌤️ Tarde','Fiesta, baile y rock'],noche:['🌙 Noche','Modo driver: velocidad y adrenalina'],madrugada:['🌌 Madrugada','Para los desvelados']};
+const BLK={
+  manana:['Buenos días, ciudad. Si ya estás despierto, felicidades.','Mañanas en Ficti FM: café en una mano, música en la otra.','Arriba, arriba, que el día no se vive solo.'],
+  tarde:['Buenas tardes, gente bonita. Aquí empieza lo bueno.','Súbele, que la tarde es para bailar, aunque sea sentado.','Calor, rola y buena compañía. ¿Qué más se le puede pedir a la vida?'],
+  noche:['Ya es de noche en Ficti FM. Aquí se maneja rápido y se escucha fuerte.','Prende las luces del tablero, que esto apenas empieza.','Noche de velocidad, adrenalina y música sin freno.'],
+  madrugada:['Son las tantas de la madrugada y tú sigues aquí. Eso se llama lealtad.','Ficti FM, la radio de los desvelados.','Bajo el volumen, pero no la intensidad.']
+};
+let mode='auto';
+function hourBlock(h=new Date().getHours()){return h>=6&&h<12?'manana':h>=12&&h<19?'tarde':h>=19?'noche':'madrugada'}
+function curBlock(){return mode==='auto'?hourBlock():mode}
+const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const W={
+  noche:'initial d|頭文字d|eurobeat|dave rodgers|a-one|東方|devil may cry|dmc|crimson cloud|bury the|noisia|combichrist|daft punk|battle|yakuza|linkin park|mojabi ghost|otra noche en miami|safaera|callaita|la zona|tarot|p fkn r|rlndt|yo perreo sola|bichiyal|moscow mule|efecto|dos mil 16|la corriente|la dificil|la santa|ensename a bailar|ignorantes|puesto pa|el apagon|un peso|lo siento bb|te deseo lo mejor|una vez|party|burning|drift|racing|[぀-ヿ一-鿿]',
+  manana:'natalia lafourcade|julieta venegas|caloncho|belanova|miranda|josean log|masayoshi|takanaka|kadomatsu|anri|jamiroquai|earth.{0,2} wind|hidden afro|airport lady|jarabe de palo|cuarteto de nos|cafe tacvba|despues de la playa|un coco|me fui de vacaciones|neverita|ojitos lindos|un ratito|me porto bonito',
+  tarde:'angeles azules|bronco|banda|grupo frontera|intocable|aaron y su grupo|ramon ayala|bobby pulido|cumbia|salsa|reggae|fuerza regida|yahritza|socios del ritmo|cadillacs|ninote|matraca|jaguares|enjambre|fobia|caifanes|heroes del silencio|leon larregui|los bunkers|despues de la playa|un coco|me fui de vacaciones|neverita|ojitos lindos|un ratito|otro atardecer|un verano sin ti|callaita',
+  madrugada:'zoe|mon laferte|carla morrison|bunbury|esteman|los bunkers|caifanes|jaguares|heroes del silencio|amor completo|como antes|hablamos manana|pero ya no|vete|si veo a tu mama|solia|un verano sin ti|otro atardecer|alguien como tu|bipolar'
+};
+const RX={};for(const k in W)RX[k]=new RegExp(W[k],'i');
+function blocksOf(t){
+  if(t._b)return t._b;
+  const n=norm(t.name||t.title);
+  t._b=Object.keys(RX).filter(k=>RX[k].test(n));
+  return t._b;
+}
+function updateMood(n){
+  const m=$('#mood');if(!m)return;
+  const b=curBlock();
+  m.textContent=b==='todo'?'📻 Todas las canciones ('+n+')':BL[b][0]+' · '+BL[b][1]+' · '+n+' canciones';
+}
+let lastB=curBlock();
+setInterval(()=>{const b=curBlock();if(b!==lastB){lastB=b;rebuild()}},30000);
+$('#blk').onchange=e=>{
+  mode=e.target.value;lastB=curBlock();rebuild();
+  if(cur>=0&&!au.paused){stopSay();goNext(dj)}
+};
+$('#style').onchange=e=>{styleName=e.target.value};
+$('#voice').onchange=e=>{voiceName=e.target.value};
+$('#test').onclick=()=>say('Buenas noches, ciudad. Estás en tu radio, y esto apenas empieza. Súbele, que viene la mejor música!',true);
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=fillVoices;fillVoices()}
+
+/* ===== Ficti FM v2: neon, bloques inteligentes, voces grabadas ===== */
+let OV={};try{OV=JSON.parse(localStorage.getItem('ficti-bk')||'{}')}catch(e){}
+const RULES={"fx": "among us|sound effect|earrape|exactly 1 second|meme de|rana saltando|kirby sound|poyo|^\\d(_\\d+)?(\\(mp3_\\d+k\\))?$|anonimo|breve descripcion", "noche": "initial d|inital d|initiald|eurobeat|dave rodgers|a-one|ace warrior|ace -|dusty|dream fighters|ken martin|nuage|larabelle|stop limit|wildside|delta force|hotblade|rich hard|virginelle|lolita|mega nrg|densha de d|sega gt|rave racer|racin|lightning|mf ghost|break out fire|fighting|fireball|fire on the beat|killing my love|midnight|lonely night|ban ban|heart.?breaker|mad desire|take me back to tokyo|burn into the beat|full metal cars|frontal impact|spirit of the night|manuel -|daniel -|jager|leo river|matt land|niko -|futura -|thank you arigato|red ferrari|speedway|wheelpower|saving the world|tearful eyes|what people say|tokyo girls|japanese lover|kosmic woofer|gas gas gas|never say never|extended mix|claire deny|veronica sales|annalise|d.angello|all night forever|on fire|like a thunder|light your fire|don.t let me down|love as a weapon|too fast for love|crazy little love|neo -|denise|bye bye girl|come to my arms|devil may cry|\\bdmc\\b|sin devil trigger|crimson cloud|bury the light|noisia|combichrist|daft punk|battle|yakuza|linkin park|techno syndrome|mortal kombat|undertale|metallic madness|kamen rider|marvel rivals|pokemon black|critical health|final showdown|blade|razor|d6 aa|hot hot|surviveration|saturday night survival|hard boiled|shall never surrender|bacterium|inazuma|pilot is the hero|star of star|diamond dust|bust the future|mojabi ghost|otra noche en miami|safaera|callaita|la zona|tarot|p fkn r|rlndt|yo perreo sola|bichiyal|moscow mule|efecto|dos mil 16|la corriente|la dificil|la santa|ensename a bailar|ignorantes|puesto pa|el apagon|un peso|lo siento bb|la cancion|una vez|party|yo no soy celoso|que malo|haciendo que me amas|esta cabron ser yo|titi me pregunto|me porto bonito|buen dia benito|yurie kokubu|junko ohashi|kaoru akimoto|mariya takeuchi|mai yamane|taeko ohnuki|tomoko aran|yasuha|meiko nakahara|omega tribe|kiyotaka|plastic love|eigo disco|kirameki|futari no natsu|takanaka|kadomatsu|\\banri\\b|jamiroquai|hidden afro|airport lady|funky kitchen|scat beat|spicy madonna|flyers|back to the funk|jinsei wa showtime|yes release tour|stepper|mayonaka|kaerimichi|shiawase|nanahoshi|sparkling night|private beach|crystal city|dress down|flyday chinatown|[぀-ヿ一-鿿]", "manana": "yurie kokubu|junko ohashi|kaoru akimoto|mariya takeuchi|mai yamane|taeko ohnuki|tomoko aran|yasuha|meiko nakahara|omega tribe|kiyotaka|plastic love|eigo disco|kirameki|futari no natsu|takanaka|kadomatsu|\\banri\\b|jamiroquai|hidden afro|airport lady|funky kitchen|scat beat|spicy madonna|flyers|back to the funk|jinsei wa showtime|yes release tour|stepper|mayonaka|kaerimichi|shiawase|nanahoshi|sparkling night|private beach|crystal city|dress down|flyday chinatown|natalia lafourcade|julieta venegas|caloncho|belanova|miranda|josean log|esteman|alan sutton|jarabe de palo|cuarteto de nos|cafe tacvba|hello seahorse|sin bandera|miguel bose|ximena sarinana|chicle de menta|beiby|good egg galaxy|super bell hill|mario galaxy|give me sunshine|sun in the rain|summer suspicion|barflies|natural girl|rainbow|chic -|le freak|michael jackson|oliver cheatham|give me the night|get down saturday|fitness funk|sweet groove|love is in the air|catch a vibe|dancehall magic|peace . love|earth.{0,2} wind|despues de la playa|un coco|me fui de vacaciones|neverita|ojitos lindos|un ratito|me porto bonito|un verano sin ti", "tarde": "angeles azules|bronco|banda|frontera|intocable|aaron y su grupo|ramon ayala|bobby pulido|cumbia|salsa|reggae|fuerza regida|yahritza|socios del ritmo|cadillacs|ninote|matraca|jaguares|enjambre|fobia|caifanes|heroes del silencio|leon larregui|bunkers|grupo niche|bukis|temerarios|cadetes de linares|bryndis|sonora|willie colon|celia cruz|acosta|juan gabriel|raymix|maria daniela|mojado|pesado|rayos laser|canaveral|los daniels|chachacha|bellakath|pericos|enanitos verdes|soda stereo|5a estacion|marcos menchaca|vico c|proyecto uno|el tiburon|don omar|wisin|pitbull|afrojack|santa fe klan|emmanuel cortes|tito double p|milo j|dancehall|baila mi corazon|umbrella|big girls cry|smash mouth|believer|ghostbusters|hey pachuco|mugzy|zip gun|diga diga|big time operator|jumpin|king of swing|pinstripe|besame mucho|la bestia|\\bdld\\b|kurt|labios rotos|otro atardecer|callaita|titi me pregunto|yo no soy celoso|party|moscow mule|chic -|le freak|michael jackson|oliver cheatham|get down saturday|love is in the air|despues de la playa|un coco|me fui de vacaciones|neverita|ojitos lindos|un ratito|me porto bonito|un verano sin ti", "madrugada": "\\bzoe\\b|mon laferte|carla morrison|bunbury|esteman|bunkers|caifanes|jaguares|heroes del silencio|amor completo|como antes|hablamos manana|pero ya no|\\bvete\\b|si veo a tu mama|solia|un verano sin ti|otro atardecer|te deseo lo mejor|lo siento bb|labios rotos|dueles|desvelado|fantasmas|invisible|malherido|prisionero|traicion|mentia|razones|vida ingrata|tragos de amargo|prometiste|vuelve por favor|tu falta de querer|ya no se que hacer|solo estoy sobreviviendo|\\bbeso\\b|caminamos|de hielo|hola karma|insaciable|lo que siento|nunca es suficiente|nadie como tu|mis sentimientos|quedate esta noche|que tengas suertecita|ritmo y decepcion|hombre con alas|habla tu espejo|el balcon de paul|el lado soleado|inventame|la chispa adecuada|arrullo de estrellas|aire soy|mirada de nylon|tiene espinas|plastic love|crystal city|asphalt lady|4 00 am|give me the night|mai yamane|taeko ohnuki|tasogare"};
+const RX2={};for(const k in RULES)RX2[k]=new RegExp(RULES[k],'i');
+function blocksOf(t){
+  if(OV[t.name])return OV[t.name];
+  if(t._b)return t._b;
+  const n=norm(t.name||t.title);
+  if(RX2.fx.test(n))return t._b=[];
+  const r=['manana','tarde','noche','madrugada'].filter(k=>RX2[k].test(n));
+  return t._b=r.length?r:['tarde','madrugada'];
+}
+const ICON={manana:'☀️',tarde:'🌤️',noche:'🌙',madrugada:'🌌'};
+function setOV(t,b){const c=blocksOf(t).slice(),k=c.indexOf(b);k<0?c.push(b):c.splice(k,1);OV[t.name]=c;t._b=c;try{localStorage.setItem('ficti-bk',JSON.stringify(OV))}catch(e){}}
+function updateMood(n){
+  const b=curBlock();document.documentElement.dataset.blk=b;
+  const m=$('#mood');if(!m)return;
+  m.textContent=b==='todo'?'📻 Todas · '+n+' canciones':BL[b][0]+' · '+BL[b][1]+' · '+n;
+}
+function rebuild(){
+  $('#count').textContent=tracks.length+' canciones';
+  const L=$('#list');L.innerHTML='';
+  if(!tracks.length){L.innerHTML='<div class="empty">Sube tu carpeta o zip con canciones y empieza la radio.</div>';return}
+  makeOrder();
+  const q=norm($('#q').value||'').trim(),inSet=new Set(order);let n=0;
+  tracks.forEach((t,i)=>{
+    if(!(q?norm(t.name).includes(q):inSet.has(i)))return;
+    if(++n>150)return;
+    const d=document.createElement('div');d.className='it'+(i===cur?' cur':'');
+    const s=document.createElement('span');s.className='tt';s.textContent=(t.artist?t.artist+' – ':'')+t.title;
+    s.onclick=()=>{stopSay();pos=order.indexOf(i);playIdx(i,false)};
+    const b=document.createElement('span');b.className='bk';
+    Object.keys(ICON).forEach(k=>{const e=document.createElement('button');e.textContent=ICON[k];e.title='Poner o quitar de este bloque';e.className=blocksOf(t).includes(k)?'on':'';e.onclick=ev=>{ev.stopPropagation();setOV(t,k);e.classList.toggle('on')};b.appendChild(e)});
+    d.append(s,b);L.appendChild(d);
+  });
+  if(n>150){const m=document.createElement('div');m.className='empty';m.textContent='Mostrando 150 de '+n+'. Usa el buscador.';L.appendChild(m)}
+}
+$('#q').addEventListener('input',()=>rebuild());
+
+/* visualizador neon */
+const cv=$('#viz'),cx=cv.getContext('2d');let col=['#ff2bd6','#8b5cf6'],fr=0,lvl=0;
+function draw(){
+  requestAnimationFrame(draw);
+  if(fr++%20===0){const s=getComputedStyle(document.documentElement);col=[s.getPropertyValue('--a1').trim()||col[0],s.getPropertyValue('--a2').trim()||col[1]]}
+  const w=cv.width,h=cv.height,n=36,bw=w/n,t=performance.now()/1000;
+  lvl+=((au.paused?.06:1)-lvl)*.05;
+  cx.clearRect(0,0,w,h);
+  const g=cx.createLinearGradient(0,h,0,0);g.addColorStop(0,col[0]);g.addColorStop(1,col[1]);
+  cx.fillStyle=g;cx.shadowColor=col[0];cx.shadowBlur=12;
+  for(let i=0;i<n;i++){
+    const v=(Math.sin(t*3+i*.6)+Math.sin(t*5.3+i*1.7)+Math.sin(t*1.9+i*.35)+3)/6;
+    const bh=Math.max(3,v*h*(.25+.75*lvl));cx.fillRect(i*bw+2,h-bh,bw-4,bh);
+  }
+}
+draw();
+function tick(){$('#clock').textContent=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',hour12:false})}
+setInterval(tick,1000);tick();
+new MutationObserver(()=>$('#air').classList.toggle('on',!!$('#onair').textContent)).observe($('#onair'),{childList:true,characterData:true,subtree:true});
+if('mediaSession' in navigator){
+  const ms=navigator.mediaSession;
+  au.addEventListener('play',()=>{const t=tracks[cur];if(t)ms.metadata=new MediaMetadata({title:disp(t).t,artist:disp(t).a||'Ficti FM',album:'Ficti FM 1.2'})});
+  [['play',()=>$('#play').click()],['pause',()=>$('#play').click()],['nexttrack',()=>$('#next').click()],['previoustrack',()=>$('#prev').click()]].forEach(([a,f])=>{try{ms.setActionHandler(a,f)}catch(e){}});
+}
+
+/* voces grabadas: nombra tus audios con el codigo del guion (ej. BB-07A.mp3) y carga la carpeta o el zip */
+const VOX={},VOXRX=/^(?:(?:ID|IDF|MA|TA|NO|MD|CO|NT|NU|CF|ZO|EB|DM|CU|PM|RE|EL|CP|INT|ART|OUT|CON|CG|HM|HT|HN|HD|TH|REP|WEL|BYE|JIN|PSA|DED|HOR|TRA|AN)-\d{2}|DIA-\d|BB-G\d{2}|BB-\d{2}[ABC]|T-\d{4}|AR-\d{3})$/i;
+const BBT='una vez|bichiyal|callaita|como antes|despues de la playa|dos mil 16|efecto|el apagon|ensename a bailar|esta cabron ser yo|hablamos manana|haciendo que me amas|ignorantes|la cancion|un peso|la corriente|la dificil|la santa|la zona|me fui de vacaciones|me porto bonito|moscow mule|neverita|ojitos lindos|otra noche en miami|otro atardecer|p fkn r|party|pero ya no|puesto pa guerrial|que malo|rlndt|safaera|si veo a tu mama|solia|mojabi ghost|lo siento bb|tarot|te deseo lo mejor|titi me pregunto|un coco|un ratito|un verano sin ti|vete|yo no soy celoso|yo perreo sola'.split('|');
+const n2=s=>norm(s).replace(/\((?:mp3|m4a)_\d+k\)(_\d+)?/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+function bbIdx(t){if(t._bb!==undefined)return t._bb;const n=n2(t.name),bb=/bad bunny/.test(n);let r=0;BBT.forEach((x,i)=>{if(!r&&(n===x||(bb&&n.includes(x))))r=i+1});return t._bb=r}
+const GR=[['CF','caifanes'],['ZO','\\bzoe\\b'],['EB','initial d|inital d|initiald|eurobeat|dave rodgers|a one|ace warrior|dream fighters|ken martin|nuage|stop limit|extended mix'],['DM','devil may cry|\\bdmc\\b|sin devil trigger|crimson cloud|bury the light'],['CU','angeles azules|bronco|banda|frontera|intocable|bukis|temerarios|sonora|cumbia|niche|bryndis|cadetes|mojado'],['PM','mon laferte|carla morrison|julieta venegas|natalia lafourcade|esteman|caloncho|josean log|belanova'],['RE','jaguares|enjambre|bunbury|fobia|cafe tacvba|heroes del silencio|bunkers|cuarteto de nos|leon larregui|soda stereo|enanitos verdes'],['EL','noisia|combichrist|daft punk'],['CP','takanaka|kadomatsu|\\banri\\b|hidden afro|jamiroquai|omega tribe|junko ohashi|mariya takeuchi|yasuha|plastic love']].map(([p,r])=>[p,new RegExp(r)]);
+const grp=t=>{const n=n2(t.name),g=GR.find(x=>x[1].test(n));return g?g[0]:''};
+const cd=(p,k,s='-')=>Array.from({length:k},(_,i)=>p+s+String(i+1).padStart(2,'0'));
+const BP={manana:'MA',tarde:'TA',noche:'NO',madrugada:'MD'};
+function voxPick(kind,t){
+  if(!t||!Object.keys(VOX).length)return null;
+  const has=a=>a.filter(c=>VOX[c]),bi=bbIdx(t),p2=String(bi).padStart(2,'0'),g=grp(t),b=curBlock(),P=[];
+  if(bi){P.push(has(kind==='intro'?['BB-'+p2+'A','BB-'+p2+'C']:['BB-'+p2+'B']));P.push(has(cd('BB-G',16,'')))}
+  if(g)P.push(has(cd(g,8)));
+  if(kind==='pre')P.push(has([...cd('ID',12),...cd('CO',11),...cd('NT',10)]));
+  if(BP[b])P.push(has(cd(BP[b],12)));
+  if(bi&&b==='noche')P.push(has(cd('NU',10)));
+  const pools=P.filter(x=>x.length);if(!pools.length)return null;
+  const pl=pools.find(()=>Math.random()<.6)||pools[pools.length-1];
+  return VOX[pl[Math.floor(Math.random()*pl.length)]];
+}
+let curVox=null;
+async function sayK(kind,t,txt){
+  if(!dj)return;
+  if(!Object.keys(VOX).length)return say(txt);
+  const u=voxPick(kind,t);if(!u)return;
+  sayId++;speechSynthesis.cancel();
+  await new Promise(r=>{const a=new Audio(u);curVox=a;a.onended=a.onerror=()=>r();a.play().catch(()=>r())});
+  curVox=null;
+}
+function stopSay(){sayId++;seq++;busy=false;speechSynthesis.cancel();if(curVox){const a=curVox;curVox=null;a.pause();a.dispatchEvent(new Event('ended'))}au.volume=$('#vol').value/100;$('#onair').textContent=''}
+
+
+/* ajustes guardados */
+function fillVoices(){
+  const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  $('#voice').innerHTML='<option value="">Voz automática (la mejor)</option>'+vs.map(v=>`<option value="${v.name}">${v.name} (${v.lang})</option>`).join('');
+  $('#voice').value=voiceName;
+}
+let ST={};try{ST=JSON.parse(localStorage.getItem('ficti-set')||'{}')}catch(e){}
+if(ST.mode){mode=ST.mode;$('#blk').value=mode;lastB=curBlock()}
+if(ST.styleName){styleName=ST.styleName;$('#style').value=styleName}
+if(ST.voiceName)voiceName=ST.voiceName;
+['blk','style','voice'].forEach(i=>$('#'+i).addEventListener('change',()=>{try{localStorage.setItem('ficti-set',JSON.stringify({mode,styleName,voiceName}))}catch(e){}}));
+
+/* ===== v3: locutor con voz grabada armada por piezas ===== */
+const SM={"3l njk record night n night":["T-0047",""],"a one veiling shooter":["T-0048",""],"acid black cherry mv":["T-0049",""],"alive a life from":["T-0050",""],"all night forever":["T-0051",""],"angel extended mix":["T-0052",""],"annalise say say say":["T-0053",""],"bacterium ch":["T-0054",""],"ban ban tonight":["T-0055",""],"blade s theme marvel rivals the abyss awakens extended soundtrack cover":["T-0056",""],"boys girls a eurobeat mix ayumi hamasaki rpd":["T-0057",""],"boys girls eurobeat mix":["T-0058",""],"buen dia benito":["T-0059",""],"burning desire new generation remix":["T-0060",""],"bury the devil s tears nero vergil dante theme dmc 5 special edition":["T-0061",""],"bust the future wall by m o v e":["T-0062",""],"claire deny give me your love":["T-0063",""],"come to my arms":["T-0064",""],"d6 aa bgm burn into the beat":["T-0065",""],"dave rodgers beat of the rising sun official lyric video d initial d":["T-0066",""],"dave rodgers the race is the game":["T-0067",""],"dave rodgers feat futura super eurobeat":["T-0068",""],"dave simon i need your love d initial d":["T-0069",""],"death by glamour undertale dual mix":["T-0070",""],"devil may cry 4 the time has come":["T-0071",""],"devil may cry 4 blackened angel dante battle 1":["T-0072",""],"devil may cry ii ost fire away dante battle 1":["T-0073",""],"diamond dust popping life":["T-0074",""],"dr love don t stand so close d initial d":["T-0075",""],"eldorado dave rodgers mix dave rodgers":["T-0076",""],"elisa lost into the night d initial d":["T-0077",""],"eurobeat intensifies maximum overdrive":["T-0078",""],"fire on the beat ace warrior":["T-0079",""],"fly with me tonight kaory ver":["T-0080",""],"full metal cars daniel":["T-0081",""],"go go girls one night in arabia d initial d":["T-0082",""],"heart breaker":["T-0083",""],"hey you extended mix":["T-0084",""],"inazuma jacket":["T-0085",""],"initial d 3rd stage the movie original sound tracks michael beat kiss me goodbye movie size":["T-0086",""],"initial d 5th stage soundfiles project d iii":["T-0087",""],"initial d 5th stage soundfiles takumi s theme i":["T-0088",""],"initial d 5th stage soundfiles takumi s theme ii":["T-0089",""],"initial d 5th stage soundtrack up and dance up and go":["T-0090",""],"initial d dogfight anime music video amv":["T-0091",""],"initial d forever young hd":["T-0092",""],"initial d fourth stage ost fly away by digital planet":["T-0093",""],"initial d r32vsae86 fd3s back on the rocks full":["T-0094",""],"initial d special stage ost stay by victoria":["T-0095",""],"initial d wings of fire":["T-0096",""],"initial d gravity":["T-0097",""],"initial d gamble rumble":["T-0098",""],"initial d amv night fever":["T-0099",""],"japanese lover dance extended mix lara":["T-0100",""],"jiku":["T-0101",""],"kosmic woofer extended mix":["T-0102",""],"lagtrain but it s eurobeat":["T-0103",""],"light your fire":["T-0104",""],"lightning over japan dejo":["T-0105",""],"like a thunder":["T-0106",""],"lonely night cherry":["T-0107",""],"love as a weapon larabelle":["T-0108",""],"metallic madness zone act 2":["T-0109",""],"mf ghost by dave rodgers":["T-0110",""],"mortal kombat ii soundtrack techno syndrome 2026 feat ed boon olivier adams watertower music":["T-0111",""],"mr showtime":["T-0112",""],"nobody s perfect hard boiled jazz edit":["T-0113",""],"on fire":["T-0114",""],"only my railgun ttl eurobeat remix feat":["T-0115",""],"pilot is the hero niko":["T-0116",""],"pray eurobeat mix":["T-0117",""],"razor blade":["T-0118",""],"red ferrari extended mix":["T-0119",""],"saturday night survival flag":["T-0120",""],"saving the world extended mix":["T-0121",""],"shall never surrender end roll":["T-0122",""],"shoot the works dante battle 2":["T-0123",""],"speedway extended mix":["T-0124",""],"star of star of stars kamen rider geats insert song sub espanol":["T-0125",""],"surviveration":["T-0126",""],"susan bell my only star d initial d":["T-0127",""],"tearful eyes les extended mix":["T-0128",""],"thank you arigato d essex":["T-0129",""],"tokyo girls and guys extended mix":["T-0130",""],"too fast for love doki doki":["T-0131",""],"what people say extended mix katrina":["T-0132",""],"wheelpower and go extended mix":["T-0133",""],"za za love money d initial d":["T-0134",""],"mad d stop your self control":["T-0135",""],"mv hololive english eurobeat remix album":["T-0136",""],"eurobeat eng sub fn2 remix sound holic":["T-0137",""],"vocal eurobeat drive your fire a one subbed":["T-0138",""],"vocal eurobeat invisible hero crazy beats jpn subtitle":["T-0139",""],"eng subs no guardian angel a one":["T-0140",""],"eng subs a one":["T-0141",""],"":["T-0176",""],"tv size ver":["T-0148",""],"from":["T-0155",""],"midnight pretenders":["T-0157",""],"black from black":["T-0158",""],"imagination":["T-0162",""],"sparkle music video 2023":["T-0166",""],"2":["T-0171",""],"instrumental":["T-0173",""],"d around the world ver":["T-0177",""],"d blackout ver":["T-0178",""],"d don t stand so close ver":["T-0179",""],"d maybe tonight ver":["T-0180",""],"d7aax bgm burning up the night total fire":["T-0181",""],"d7aax bgm speed of light":["T-0182",""],"d8 bgm sunlight kaioh":["T-0183",""],"d8 ed i just wanna stay with you":["T-0184",""],"d8 bgm far from the light":["T-0185",""],"d8 bgm nothing s gonna stop us tonight":["T-0186",""],"d if you wanna stay":["T-0187",""],"bay city":["T-0188",""],"full song official lyrics crimson cloud v s battle theme from devil may cry 5":["T-0189","AR-061"],"initial d denise burning like a flame eurobeat":["T-0190","AR-036"],"initial d denise you belong to me eurobeat":["T-0191","AR-036"],"initial d don t go baby maiko":["T-0192","AR-062"],"initial d no control manuel":["T-0193","AR-063"],"initial d tension everybody s warming hd":["T-0194","AR-064"],"meitantei precure ost watashi wa nazo cure eclair cv hasegawa ikumi vietsub":["T-0195","AR-065"],"rmv drift and speed powerful t beautiful lover eurobeat racing music video":["T-0196","AR-066"],"vietsub cover yume no tsuzuki takeuchi mariya cover":["T-0197","AR-067"],"a light that never comes official lyric video linkin park x steve aoki":["T-0198","AR-068"],"ace dance in the starlight":["T-0199","AR-070"],"ace warrior fight for love tonight":["T-0200","AR-071"],"alessandra mussolini tokyo fantasy eurobeat pepperburne mix":["T-0201","AR-076"],"april the magic i feel eurobeat version":["T-0202","AR-081"],"battle of pride yakuza 5 ost":["T-0203","AR-089"],"bury the light vergil s battle theme from devil may cry 5 official audio":["T-0204","AR-095"],"bury the light final boss ver dante battle theme hq clean rip devil may cry 5 special edition":["T-0205","AR-096"],"casey edwards ali edwards sin devil trigger official audio":["T-0206","AR-099"],"cindy angel touch 1990 track 7":["T-0207","AR-102"],"combichrist age of mutation dmc devil may cry ost":["T-0208","AR-005"],"combichrist all pain is gone dmc devil may cry ost":["T-0209","AR-005"],"combichrist buried alive dmc devil may cry ost":["T-0210","AR-005"],"combichrist clouds of war dmc devil may cry ost":["T-0211","AR-005"],"combichrist deathbed dmc devil may cry ost":["T-0212","AR-005"],"combichrist declamation dmc devil may cry ost":["T-0213","AR-005"],"combichrist electrohead dmc devil may cry ost":["T-0214","AR-005"],"combichrist empty dmc devil may cry ost":["T-0215","AR-005"],"combichrist falling apart dmc devil may cry ost":["T-0216","AR-005"],"combichrist feed the fire dmc devil may cry ost":["T-0217","AR-005"],"combichrist follow the trail of blood dmc devil may cry ost":["T-0218","AR-005"],"combichrist gimme deathrace dmc devil may cry ost":["T-0219","AR-005"],"combichrist gotta go dmc devil may cry ost":["T-0220","AR-005"],"combichrist how old is your soul dmc devil may cry ost":["T-0221","AR-005"],"combichrist i know what i am doing planet treason dmc devil may cry ost":["T-0222","AR-005"],"combichrist media riot dmc devil may cry ost":["T-0223","AR-005"],"combichrist never surrender dmc devil may cry ost":["T-0224","AR-005"],"combichrist never surrender dmc devil may cry ost 0":["T-0225","AR-005"],"combichrist no redemption dmc devil may cry ost":["T-0226","AR-005"],"combichrist pull the pin dmc devil may cry ost":["T-0227","AR-005"],"combichrist sequential one dmc devil may cry ost":["T-0228","AR-005"],"combichrist throat full of glass dmc devil may cry ost":["T-0229","AR-005"],"combichrist what the fuck is wrong with you dmc devil may cry ost":["T-0230","AR-005"],"combichrist zombie fistfight dmc devil may cry ost":["T-0231","AR-005"],"crazy little love nuage":["T-0232","AR-104"],"crimson cloud v s battle theme from devil may cry 5 extended hd version":["T-0233","AR-105"],"d angello francis blade":["T-0234","AR-108"],"daft punk get lucky official audio ft pharrell williams nile rodgers":["T-0235","AR-039"],"daft punk one more time official video":["T-0236","AR-039"],"daniel frontal impact":["T-0237","AR-040"],"daniel spirit of the night":["T-0238","AR-040"],"dave pride initial d battle stage 2 ost":["T-0239","AR-110"],"dave rodgers 100 game style edited":["T-0240","AR-041"],"dave rodgers disco fire initial d arcade stage 5 ost":["T-0241","AR-041"],"delta force bang bang":["T-0242","AR-114"],"densha de d lightning stage going my way vocal version":["T-0243","AR-115"],"devil may cry nelo angelo theme ultra violet triple mix":["T-0244","AR-117"],"devil may cry 1 public enemy":["T-0245","AR-118"],"devil may cry 1 soundtrack lock load original mp4":["T-0246","AR-119"],"devil may cry 3 devils never cry":["T-0247","AR-025"],"devil may cry 3 divine hate dante s 2nd battle theme extended version":["T-0248","AR-025"],"devil may cry 3 taste the blood":["T-0249","AR-025"],"devil may cry 3 vergil battle 2":["T-0250","AR-025"],"devil may cry 3 ost dante s office 7 hells battle":["T-0251","AR-008"],"devil may cry 3 ost track 08":["T-0252","AR-008"],"devil may cry 3 ost track 11":["T-0253","AR-008"],"devil may cry 3 ost track 12":["T-0254","AR-008"],"devil may cry 3 ost track 15":["T-0255","AR-008"],"devil may cry 3 ost track 20":["T-0256","AR-008"],"devil may cry 3 ost track 23":["T-0257","AR-008"],"devil may cry 3 ost track 28":["T-0258","AR-008"],"devil may cry 3 ost track 30":["T-0259","AR-008"],"devil may cry 3 ost track 31":["T-0260","AR-008"],"devil may cry 3 ost track 40":["T-0261","AR-008"],"devil may cry 3 ost track 42":["T-0262","AR-008"],"devil may cry 3 ost track 46":["T-0263","AR-008"],"devil may cry 3 ost track 47":["T-0264","AR-008"],"devil may cry 3 ost track 50":["T-0265","AR-008"],"devil may cry 3 special edition jester boss theme":["T-0266","AR-120"],"devil may cry 4 forza del destino battle theme":["T-0267","AR-026"],"devil may cry 4 lock and load":["T-0268","AR-026"],"devil may cry 4 shall never surrender":["T-0269","AR-026"],"devil may cry 4 sworn through swords dante battle version":["T-0270","AR-026"],"devil may cry 5 special edition devils never cry lyrics":["T-0271","AR-121"],"devil trigger nero s battle theme from devil may cry 5 official audio":["T-0272","AR-122"],"don t let me down madison":["T-0273","AR-124"],"don t you forget about my love sophie d special stage soundtrack":["T-0274","AR-125"],"dream fighters i can t stop lovin you initial d 5th stage bgm":["T-0275","AR-042"],"dream fighters you could be mine":["T-0276","AR-042"],"dusty crazy for love":["T-0277","AR-043"],"dusty it s my life":["T-0278","AR-126"],"dusty midnight lover":["T-0279","AR-043"],"eurobeat beats shower":["T-0280","AR-140"],"fastway dancing out of danger initial d":["T-0281","AR-046"],"fastway rockin hardcore initial d 5th stage":["T-0282","AR-046"],"fighting cody":["T-0283","AR-143"],"final showdown against fury bowser bowser s fury ost":["T-0284","AR-144"],"fireball ken martin":["T-0285","AR-145"],"forces berserk eurobeat remix":["T-0286","AR-146"],"forever sad hely initial d arcade stage 6 aa double ace d6 bgm":["T-0287","AR-147"],"go2 hot hot racin car":["T-0288","AR-151"],"happy moment eurobeat remix yuzo koshiro wangan midnight":["T-0289","AR-161"],"hashire uma musume eurobeat remix uma musume":["T-0290","AR-162"],"hotblade showdown":["T-0291","AR-166"],"how do you do eurobeat remix boom":["T-0292","AR-167"],"i need a revolution marko d7aax initial d arcade stage 7aax":["T-0293","AR-168"],"idol eurobeat remix oshi no ko op":["T-0294","AR-169"],"inital d take me back to tokyo":["T-0295","AR-170"],"initial d 24 hours a day with you":["T-0296","AR-001"],"initial d 7laps to go":["T-0297","AR-001"],"initial d all around":["T-0298","AR-001"],"initial d back on the rocks":["T-0299","AR-001"],"initial d blood and fire":["T-0300","AR-001"],"initial d crazy night":["T-0301","AR-001"],"initial d crazy on emotion":["T-0302","AR-001"],"initial d deja vu":["T-0303","AR-001"],"initial d don t stop the music":["T-0304","AR-001"],"initial d dream of love":["T-0305","AR-001"],"initial d drivin crazy":["T-0306","AR-001"],"initial d eyes of sky":["T-0307","AR-001"],"initial d fastway raising hell":["T-0308","AR-001"],"initial d generation":["T-0309","AR-001"],"initial d get me power":["T-0310","AR-001"],"initial d getting the fever":["T-0311","AR-001"],"initial d go beat crazy":["T-0312","AR-001"],"initial d golden age hd":["T-0313","AR-001"],"initial d goodbye yellow brick road":["T-0314","AR-001"],"initial d grand prix":["T-0315","AR-001"],"initial d heartbeat":["T-0316","AR-001"],"initial d i just wanna call you now":["T-0317","AR-001"],"initial d i wanna be the night":["T-0318","AR-001"],"initial d kevin cherry chemical love":["T-0319","AR-001"],"initial d let s go come on":["T-0320","AR-001"],"initial d live in tokyo":["T-0321","AR-001"],"initial d looka bomba":["T-0322","AR-001"],"initial d love is in danger":["T-0323","AR-001"],"initial d lucky man":["T-0324","AR-001"],"initial d magic sunday":["T-0325","AR-001"],"initial d make my day":["T-0326","AR-001"],"initial d make up your mind":["T-0327","AR-001"],"initial d max power":["T-0328","AR-001"],"initial d mikado hd":["T-0329","AR-001"],"initial d movin up moving now":["T-0330","AR-001"],"initial d night day":["T-0331","AR-001"],"initial d night of fire":["T-0332","AR-001"],"initial d night trip":["T-0333","AR-001"],"initial d number one":["T-0334","AR-001"],"initial d on my wings extended":["T-0335","AR-001"],"initial d over drive remix hd":["T-0336","AR-001"],"initial d rage your dream":["T-0337","AR-001"],"initial d remember me":["T-0338","AR-001"],"initial d rider of the sky":["T-0339","AR-001"],"initial d running in the 90 s bass boosted":["T-0340","AR-001"],"initial d save me":["T-0341","AR-001"],"initial d secret love":["T-0342","AR-001"],"initial d she devil":["T-0343","AR-001"],"initial d spark in the dark":["T-0344","AR-001"],"initial d speed lover":["T-0345","AR-001"],"initial d speedy runner":["T-0346","AR-001"],"initial d speedy speed boy":["T-0347","AR-001"],"initial d stop to give up":["T-0348","AR-001"],"initial d streets of fire":["T-0349","AR-001"],"initial d take me baby":["T-0350","AR-001"],"initial d take me forever":["T-0351","AR-001"],"initial d the fire s on me":["T-0352","AR-001"],"initial d the race of the night":["T-0353","AR-001"],"initial d we ll see heaven":["T-0354","AR-001"],"initial d west end guy":["T-0355","AR-001"],"initial d what you need":["T-0356","AR-001"],"initial d wild reputation 2005":["T-0357","AR-001"],"initial d denise emotional fire extended mix":["T-0358","AR-171"],"initial d extra stage ost 01 get it all right":["T-0359","AR-172"],"initial d final stage ost eurobeat the jungle is on fire":["T-0360","AR-173"],"initial d final stage ost eurobeat act 3 strike on m o v e":["T-0361","AR-174"],"initial d final stage ost eurobeat act 4 adrenaline ace":["T-0362","AR-048"],"initial d final stage ost eurobeat act 4 wild boy bad love joe banana":["T-0363","AR-048"],"initial d selection dance around the world":["T-0364","AR-175"],"initial d soundtrack d team speed car":["T-0365","AR-176"],"initiald arcade stage zero bgm mad desire stephy martini":["T-0366","AR-177"],"it has to be this way eurobeat remix":["T-0367","AR-178"],"jager because of you":["T-0368","AR-179"],"junko yagami 1984 1984":["T-0369","AR-188"],"kaioh nitrofire super eurobeat":["T-0370","AR-190"],"kamen rider geats original soundtrack vol 1 05 magnum shooter":["T-0371","AR-191"],"kawaikute gomen eurobeat remix honeyworks ft capi":["T-0372","AR-194"],"keiko kimura":["T-0373","AR-195"],"ken blast the top lyrics video eurobeat initial d reupload":["T-0374","AR-196"],"ken martin fire in the night":["T-0375","AR-197"],"kikuchi momoko mystical composer":["T-0376","AR-199"],"killing my love leslie parrish":["T-0377","AR-200"],"konkon beats eurobeat remix shirakami fubuki":["T-0378","AR-202"],"leo river runaway":["T-0379","AR-209"],"lolita move your body":["T-0380","AR-213"],"lonely night helena":["T-0381","AR-214"],"manuel gas gas gas":["T-0382","AR-053"],"manuel never say never":["T-0383","AR-053"],"matt land city lover city rider fourth stage selection 3":["T-0384","AR-241"],"mega nrg man ready to go":["T-0385","AR-243"],"mf ghost break out fire eng subtitle":["T-0386","AR-246"],"mf ghost jungle fire feat motsu eurobeat mf":["T-0387","AR-247"],"miki matsubara stay with me traducao em pt br":["T-0388","AR-252"],"neo midnight love":["T-0389","AR-276"],"night fever dave rodgers mega nrg man":["T-0390","AR-277"],"niko made of fire":["T-0391","AR-278"],"noisia arcade machine dmc devil may cry soundtrack":["T-0392","AR-004"],"noisia bad vibes dmc devil may cry soundtrack":["T-0393","AR-004"],"noisia barbas theme dmc devil may cry soundtrack":["T-0394","AR-004"],"noisia better half the end dmc devil may cry soundtrack":["T-0395","AR-004"],"noisia crush him dmc devil may cry soundtrack":["T-0396","AR-004"],"noisia disoriented dmc devil may cry soundtrack":["T-0397","AR-004"],"noisia distrust theme dmc devil may cry soundtrack":["T-0398","AR-004"],"noisia eyeless dmc devil may cry soundtrack":["T-0399","AR-004"],"noisia factory front dmc devil may cry soundtrack":["T-0400","AR-004"],"noisia grave calling dmc devil may cry soundtrack":["T-0401","AR-004"],"noisia home truths dmc devil may cry soundtrack":["T-0402","AR-004"],"noisia home truths reprise dmc devil may cry soundtrack":["T-0403","AR-004"],"noisia hunter theme dmc devil may cry soundtrack":["T-0404","AR-004"],"noisia mass recall dmc devil may cry soundtrack":["T-0405","AR-004"],"noisia mean dick dmc devil may cry soundtrack":["T-0406","AR-004"],"noisia merry go round dmc devil may cry soundtrack":["T-0407","AR-004"],"noisia mixing room dmc devil may cry soundtrack":["T-0408","AR-004"],"noisia mundus theme dmc devil may cry soundtrack":["T-0409","AR-004"],"noisia poison theme dmc devil may cry soundtrack":["T-0410","AR-004"],"noisia remember us dmc devil may cry soundtrack":["T-0411","AR-004"],"noisia road collapse dmc devil may cry soundtrack":["T-0412","AR-004"],"noisia secret world dmc devil may cry soundtrack":["T-0413","AR-004"],"noisia swallowed dmc devil may cry soundtrack":["T-0414","AR-004"],"noisia the order dmc devil may cry soundtrack":["T-0415","AR-004"],"noisia the trade dmc devil may cry soundtrack":["T-0416","AR-004"],"noisia threatened dmc devil may cry soundtrack":["T-0417","AR-004"],"noisia trace elements dmc devil may cry soundtrack":["T-0418","AR-004"],"noisia under watch dmc devil may cry soundtrack":["T-0419","AR-004"],"noisia virility advert dmc devil may cry soundtrack":["T-0420","AR-004"],"pamela matt land d7aax initial d arcade stage 7aax":["T-0421","AR-281"],"pokemon black white critical health music hq":["T-0422","AR-287"],"pokemon heartgold soulsilver champion red battle music hq":["T-0423","AR-288"],"pokemon sword shield ost gym leader battle full in game version":["T-0424","AR-289"],"rich hard fight":["T-0425","AR-295"],"sea star made out of fire ver":["T-0426","AR-301"],"sega gt 2002 ost rave racer hq":["T-0427","AR-302"],"someone to love denise":["T-0428","AR-308"],"space boy dave rodgers":["T-0429","AR-309"],"stop limit line say you love me extended mix":["T-0430","AR-310"],"stop limit line vs jilly i wanna love my babe tonight m5k edit":["T-0431","AR-311"],"subhuman dante s battle theme from devil may cry 5 ost hd":["T-0432","AR-312"],"the weeknd starboy ft daft punk official video ft daft punk":["T-0433","AR-317"],"veronica sales season":["T-0434","AR-321"],"virginelle bye bye girl":["T-0435","AR-323"],"white light mr groove d special stage soundtrack":["T-0436","AR-327"],"wildside get somebody to love him":["T-0437","AR-328"],"you are my wonder queen 26 initial d arcade stage 6 aa double ace d6 bgm":["T-0438","AR-333"],"d amv dancin in my dreams j storm gtr performed by olaf thorsen":["T-0439","AR-336"],"initial d saga madoka 320kbps":["T-0440","AR-337"],"sunday brunch":["T-0441","AR-338"],"takako mamiya":["T-0442","AR-339"],"d8 bgm prayer ducky chix":["T-0443","AR-340"],"la notte vola eurobeat pepperburne san mix djjm no copyright music":["T-0444","AR-342"],"100 x hora":["T-0445",""],"17 anos":["T-0446",""],"2000 volts album version":["T-0447",""],"69 party":["T-0448",""],"a double suicide":["T-0449",""],"ahora que no estas los bunkers lyrics":["T-0450",""],"aiwo ima":["T-0451",""],"algo mejor que hacer":["T-0452",""],"alguien como tu":["T-0453",""],"almond almond":["T-0454",""],"amor a primera vista":["T-0455",""],"antes de ti":["T-0456",""],"apocalipsis zombi":["T-0457",""],"baddest":["T-0458",""],"baila mi corazon":["T-0459",""],"be bold":["T-0460",""],"big time operator album version":["T-0461",""],"bipolar":["T-0462",""],"boom boom heaven":["T-0463",""],"boost up beet buster instrumental":["T-0464",""],"broken heart":["T-0465",""],"buster":["T-0466",""],"besame mucho live":["T-0467",""],"cactus":["T-0468",""],"caifanes el ano del dragon":["T-0469",""],"caifanes metamorfeame":["T-0470",""],"caifanes afuera letra":["T-0471",""],"caifanes estas dormida":["T-0472",""],"caifanes sombras en tiempos perdidos":["T-0473",""],"californica":["T-0474",""],"calma vladimir":["T-0475",""],"chachacha":["T-0476",""],"come on roswell":["T-0477",""],"communication 2012 remaster":["T-0478",""],"contrapunto para humano y computadora":["T-0479",""],"cuando sea grande":["T-0480",""],"como pasa el tiempo":["T-0481",""],"diamond jack":["T-0482",""],"diga diga doo":["T-0483",""],"discovery":["T-0484",""],"doble identidad":["T-0485",""],"don":["T-0486",""],"downtown boy":["T-0487",""],"el aprendiz":["T-0488",""],"el diablo":["T-0489",""],"el extranjero":["T-0490",""],"el hijo de hernandez":["T-0491",""],"el innombrable":["T-0492",""],"el profe":["T-0493",""],"el rey y el as":["T-0494",""],"electricidad":["T-0495",""],"emmanuel cortes amor official video":["T-0496",""],"enamorada":["T-0497",""],"enamorado tuyo":["T-0498",""],"enjambre madrugada":["T-0499",""],"everybody s looking":["T-0500",""],"falling into my heart":["T-0501",""],"fanfare":["T-0502",""],"fantasy":["T-0503",""],"feel all right":["T-0504",""],"flaco":["T-0505",""],"fly to me to the moon back the spiders from mars":["T-0506",""],"frances limon":["T-0507",""],"frankenstein posmo":["T-0508",""],"frisbee":["T-0509",""],"gaucho power":["T-0510",""],"ghostbusters":["T-0511",""],"gta 6 cocoteo fm radio completa reggaeton trap latino perreo":["T-0512",""],"hallelujah":["T-0513",""],"hasta que dejes de respirar de caifanes":["T-0514",""],"heroe de leyenda heroes del silencio":["T-0515",""],"hey pachuco":["T-0516",""],"i m a believer eddie murphy shrek 2001 tune":["T-0517",""],"i m not sleepin album version":["T-0518",""],"impacto":["T-0519",""],"jaguares el milagro en vivo":["T-0520",""],"jaguares visible":["T-0521",""],"jaguares detras de los cerros video":["T-0522",""],"jumpin jack album version":["T-0523",""],"ketsui":["T-0524",""],"king of swing album version":["T-0525",""],"kiss":["T-0526",""],"kitto tohku kimito motto tohku":["T-0527",""],"la bestia":["T-0528",""],"la pa paradise":["T-0529",""],"labios rotos en vivo desde mexico 2010":["T-0530",""],"lento":["T-0531",""],"live for you":["T-0532",""],"llego papa":["T-0533",""],"lo malo de ser bueno":["T-0534",""],"los bunkers bailando solo video oficial":["T-0535",""],"los bunkers nada nuevo bajo el sol":["T-0536",""],"los bunkers angel para un final":["T-0537",""],"los dioses ocultos caifanes":["T-0538",""],"los pericos runaway":["T-0539",""],"love":["T-0540",""],"make me wonder lilly":["T-0541",""],"mario neta":["T-0542",""],"mariquita caifanes":["T-0543",""],"mi lista negra":["T-0544",""],"miguel gritar":["T-0545",""],"mine is your love":["T-0546",""],"misty blue":["T-0547",""],"mont bellakath hermanas de leche official video":["T-0548",""],"mr pinstripe suit":["T-0549",""],"mugzy s move":["T-0550",""],"mirenme":["T-0551",""],"nada me da satisfaccion":["T-0552",""],"no dejes que jaguares":["T-0553",""],"no te invite a mi cumpleanos":["T-0554",""],"nombres":["T-0555",""],"o te a ge da":["T-0556",""],"once again":["T-0557",""],"party head":["T-0558",""],"porque te vas":["T-0559",""],"pruebame a ti":["T-0560",""],"puro talento":["T-0561",""],"purple bubble":["T-0562",""],"que empiece el juego":["T-0563",""],"quiero l amor":["T-0564",""],"quimica mayor":["T-0565",""],"radioplay":["T-0566",""],"rain mistika":["T-0567",""],"roberto":["T-0568",""],"sexy lover":["T-0569",""],"shout to the top":["T-0570",""],"si tu me quisieras":["T-0571",""],"sone":["T-0572",""],"star of the stars of the stars instrumental":["T-0573",""],"supermercado":["T-0574",""],"superstar radio edit":["T-0575",""],"switch":["T-0576",""],"te estoy mirando letra caifanes":["T-0577",""],"tengo que colgar banda ms marian":["T-0578",""],"the magic i feel":["T-0579",""],"the volcanoes":["T-0580",""],"this time derreck simons":["T-0581",""],"time flies":["T-0582",""],"todos pasan por mi rancho":["T-0583",""],"too late for you":["T-0584",""],"tragos de amargo licor los cadetes de linares":["T-0585",""],"tu misterioso alguien":["T-0586",""],"un problema menos":["T-0587",""],"uno los dos":["T-0588",""],"veneno":["T-0589",""],"wee haw ikigai no uta":["T-0590",""],"what s next album version":["T-0591",""],"when the sun goes down":["T-0592",""],"why me":["T-0593",""],"ya lo sabia":["T-0594",""],"yatara dance":["T-0595",""],"yo te dire":["T-0596",""],"yoruzora treasure":["T-0597",""],"yours":["T-0598",""],"zip gun bop":["T-0599",""],"15 gipsy queen love passion":["T-0600","AR-060"],"a perfect hero chris stanton":["T-0601","AR-069"],"aaron y su grupo ilusion te vas ft mariana seoane":["T-0602","AR-037"],"aaron y su grupo ilusion todo me gusta de ti audio":["T-0603","AR-037"],"afuera caifanes":["T-0604","AR-073"],"alberto pedraza corazon enamorado ft raymix video oficial":["T-0605","AR-075"],"amanece caifanes":["T-0606","AR-077"],"antes de que nos olviden caifanes":["T-0607","AR-080"],"aqui no es asi caifanes":["T-0608","AR-082"],"avientame caifanes":["T-0609","AR-083"],"ayesha erotica hands up remix extended lyric video":["T-0610","AR-084"],"banda los recoditos en coma inducido":["T-0611","AR-088"],"banda ms mejor me alejo video oficial":["T-0612","AR-038"],"banda ms mi mayor anhelo video oficial":["T-0613","AR-038"],"bobby pulido desvelado audio":["T-0614","AR-092"],"bronco adoro cover audio":["T-0615","AR-031"],"bronco que no quede huella primera fila en vivo ft leon larregui":["T-0616","AR-031"],"caifanes amarrate a una escoba y vuela lejos 1990":["T-0617","AR-011"],"caifanes debajo de tu piel":["T-0618","AR-011"],"caifanes el elefante 1990":["T-0619","AR-011"],"caifanes el negro cosmico":["T-0620","AR-011"],"caifanes la celula que explota":["T-0621","AR-011"],"caifanes la negra tomasa bilongo version tropical caifanes 1988":["T-0622","AR-011"],"caifanes miercoles de ceniza con letra":["T-0623","AR-011"],"caifanes no dejes que":["T-0624","AR-011"],"caifanes para que no digas que no pienso en ti":["T-0625","AR-011"],"caifanes perdi mi ojo de venado con letra":["T-0626","AR-011"],"caifanes pero nunca me cai":["T-0627","AR-011"],"caifanes sera por eso":["T-0628","AR-011"],"carin leon x grupo frontera que vuelvas video oficial":["T-0629","AR-098"],"cuentame tu vida caifanes":["T-0630","AR-107"],"david dima with a little bit of true love high quality audio":["T-0631","AR-111"],"de noche todos los gatos son pardos caifanes":["T-0632","AR-112"],"de parranda x grupo frontera ya me entere en vivo":["T-0633","AR-113"],"detras de ti caifanes":["T-0634","AR-116"],"dld arsenico":["T-0635","AR-027"],"dld mi vida":["T-0636","AR-027"],"dld por siempre":["T-0637","AR-027"],"dld todo cuenta":["T-0638","AR-027"],"don omar salio el sol":["T-0639","AR-123"],"el gran varon sonora tropicana":["T-0640","AR-127"],"el tiburon proyecto uno letra":["T-0641","AR-129"],"emmanuel cortes x santa fe klan amor remix official video":["T-0642","AR-130"],"enanitos verdes lamento boliviano":["T-0643","AR-131"],"enjambre cambiante":["T-0644","AR-016"],"enjambre camara de faltas":["T-0645","AR-016"],"enjambre dulce soledad lyrics":["T-0646","AR-016"],"enjambre el ordinario audio":["T-0647","AR-016"],"enjambre falacia audio":["T-0648","AR-016"],"enjambre homografobia":["T-0649","AR-016"],"enjambre mania cardiaca video oficial":["T-0650","AR-016"],"enjambre somos ajenos":["T-0651","AR-016"],"enjambre feat lo blondo impacto":["T-0652","AR-132"],"femme fatal leon larregui con letra hd":["T-0653","AR-141"],"fobia 2 corazones en vivo video":["T-0654","AR-020"],"fobia el diablo 1991":["T-0655","AR-020"],"fobia hoy tengo miedo vide":["T-0656","AR-020"],"fobia no eres yo video":["T-0657","AR-020"],"fobia veneno vil":["T-0658","AR-020"],"fobia vivo":["T-0659","AR-020"],"fuerza regida x grupo frontera bebe dame":["T-0660","AR-148"],"grupo bryndis te juro que te amo audio":["T-0661","AR-153"],"grupo canaveral de humberto pabon la joaqui echarme al olvido":["T-0662","AR-154"],"grupo frontera hecha pa mi video oficial":["T-0663","AR-032"],"grupo frontera la ladrona en vivo":["T-0664","AR-032"],"grupo frontera no se va video oficial":["T-0665","AR-032"],"grupo frontera ft maluma por que sera video oficial":["T-0666","AR-155"],"grupo frontera x bad bunny un x100to video oficial":["T-0667","AR-156"],"grupo frontera x grupo firme el amor de su vida video oficial":["T-0668","AR-157"],"grupo frontera x grupo marca registrada di que si video oficial":["T-0669","AR-158"],"grupo frontera fuerza regida coqueta letra oficial":["T-0670","AR-047"],"grupo frontera fuerza regida me jalo letra oficial":["T-0671","AR-047"],"guardianes del amor de arturo rodriguez nunca mas podre olvidarte video oficial morena music":["T-0672","AR-159"],"guaynaa los angeles azules cumbia a la gente":["T-0673","AR-160"],"hasta morir caifanes":["T-0674","AR-163"],"heroes del silencio apuesta por el rock and roll by 77":["T-0675","AR-165"],"heroes del silencio entre dos tierras":["T-0676","AR-028"],"heroes del silencio flor del loto":["T-0677","AR-028"],"heroes del silencio la sirena varada":["T-0678","AR-028"],"heroes del silencio maldito duende":["T-0679","AR-028"],"intocable ensename a olvidarte lyric video":["T-0680","AR-033"],"intocable fuerte no soy lyric video":["T-0681","AR-033"],"intocable sonador eterno lyric video":["T-0682","AR-033"],"jaguares adonde vamos a ir":["T-0683","AR-007"],"jaguares alquimista":["T-0684","AR-007"],"jaguares arriesgate":["T-0685","AR-007"],"jaguares asi como tu video oficial":["T-0686","AR-180"],"jaguares clavame mejor los dientes":["T-0687","AR-007"],"jaguares dime jaguar 1996":["T-0688","AR-007"],"jaguares el equilibrio de los jaguares nunca te doblaras":["T-0689","AR-007"],"jaguares el secreto":["T-0690","AR-007"],"jaguares fin hd":["T-0691","AR-007"],"jaguares hay amores que matan":["T-0692","AR-007"],"jaguares huracan 1994":["T-0693","AR-007"],"jaguares imaginame 1996":["T-0694","AR-007"],"jaguares la vida no es igual":["T-0695","AR-007"],"jaguares las ratas no tienen alas 1994":["T-0696","AR-007"],"jaguares matenme porque me muero":["T-0697","AR-007"],"jaguares te lo pido por favor":["T-0698","AR-181"],"jaguares tu":["T-0699","AR-007"],"jaguares voy a volar":["T-0700","AR-007"],"jaguares entre tus jardines jaguares":["T-0701","AR-182"],"jedis lola feat gote nolep video lyric oficial prod por jedismusicpro":["T-0702","AR-183"],"jombriel dfzm vitamina":["T-0703","AR-184"],"juan gabriel hasta que te conoci en vivo desde el instituto nacional de bellas artes":["T-0704","AR-185"],"julion alvarez y su norteno banda cero empatia video lyric":["T-0705","AR-186"],"karen come get me":["T-0706","AR-193"],"kiss to kiss mako":["T-0707","AR-201"],"kurt la mujer perfecta lyric video":["T-0708","AR-203"],"la 5a estacion el sol no regresa":["T-0709","AR-204"],"la sonora dinamita que nadie sepa mi sufrir ft playa limbo":["T-0710","AR-052"],"la sonora dinamita que bello ft kika edgar":["T-0711","AR-052"],"la vecinita vico c letra":["T-0712","AR-205"],"leon larregui brillas":["T-0713","AR-022"],"leon larregui como tu magic music box":["T-0714","AR-022"],"leon larregui locos":["T-0715","AR-022"],"leon larregui locos audio":["T-0716","AR-022"],"leon larregui souvenir":["T-0717","AR-022"],"limousine manuel":["T-0718","AR-211"],"linda video oficial tito double p neton vega":["T-0719","AR-212"],"los acosta como una novela video oficial":["T-0720","AR-215"],"los angeles azules entrega de amor ft saul hernandez video oficial":["T-0721","AR-216"],"los bukis quiereme":["T-0722","AR-217"],"los bunkers llueve sobre la ciudad official music video":["T-0723","AR-035"],"los bunkers quien fuera letra":["T-0724","AR-218"],"los bunkers una nube cuelga sobre mi":["T-0725","AR-035"],"los bunkers ven aqui":["T-0726","AR-035"],"los cadetes de linares dos coronas a mi madre video oficial":["T-0727","AR-219"],"los daniels quisiera saber video":["T-0728","AR-220"],"los enanitos verdes lamento boliviano":["T-0729","AR-221"],"los fabulosos cadillacs la parte de adelante":["T-0730","AR-029"],"los fabulosos cadillacs manuel santillan el leon version reggae official video":["T-0731","AR-029"],"los fabulosos cadillacs matador official video":["T-0732","AR-029"],"los fabulosos cadillacs siguiendo la luna":["T-0733","AR-029"],"los fabulosos con celia cruz vasos vacios hq flv":["T-0734","AR-222"],"los pericos waitin en vivo ft magic":["T-0735","AR-223"],"los socios del ritmo alexander acha llorar":["T-0736","AR-224"],"los temerarios te hice mal":["T-0737","AR-225"],"los angeles azules 17 anos ft jay de la cueva":["T-0738","AR-009"],"los angeles azules el liston de tu pelo ft denise gutierrez":["T-0739","AR-009"],"los angeles azules el liston de tu pelo live ft grupo canaveral de humberto pabon":["T-0740","AR-009"],"los angeles azules las maravillas de la vida ft carla morrison":["T-0741","AR-009"],"los angeles azules las maravillas de la vida ft lali":["T-0742","AR-009"],"los angeles azules me cuesta tanto olvidarte ft ana torroja":["T-0743","AR-009"],"los angeles azules mi cantar de plaza en plaza ft gloria trevi":["T-0744","AR-009"],"los angeles azules mi nina mujer de plaza en plaza ft ha ash":["T-0745","AR-009"],"los angeles azules ni contigo ni sin ti ft pepe aguilar live":["T-0746","AR-009"],"los angeles azules perdon perdon ft ha ash":["T-0747","AR-009"],"los angeles azules por el amor a mi madre":["T-0748","AR-009"],"los angeles azules carlos vives cumbia del corazon":["T-0749","AR-226"],"los angeles azules emilia perdonarte para que":["T-0750","AR-227"],"los angeles azules kenia os una nada mas official music video":["T-0751","AR-228"],"los angeles azules maria becerra el amor de mi vida":["T-0752","AR-229"],"los angeles azules melissa robles mi nuevo trauma video oficial":["T-0753","AR-230"],"los angeles azules nicki nicole otra noche":["T-0754","AR-231"],"los angeles azules santa fe klan cazzu tu y tu video oficial":["T-0755","AR-232"],"machista feat elgranalexis videoclip oficial":["T-0756","AR-234"],"maria daniela y su sonido lasser pobre estupida video oficial":["T-0757","AR-236"],"matenme porque me muero caifanes":["T-0758","AR-240"],"max broken heart":["T-0759","AR-242"],"mi canoa racha grupo niche full audio":["T-0760","AR-248"],"miedo caifanes":["T-0761","AR-250"],"milo j rara vez prod taiu":["T-0762","AR-253"],"nasa histoires bugambilia":["T-0763","AR-275"],"nubes caifanes":["T-0764","AR-279"],"nunca me voy a transformar en ti caifanes":["T-0765","AR-280"],"perfecto kevin rogers ft jay pagan videoclip official":["T-0766","AR-282"],"pesado a chillar a otra parte canciones con letra":["T-0767","AR-055"],"pesado ojala que te mueras canciones con letra":["T-0768","AR-055"],"peso pluma grupo frontera tulum video oficial":["T-0769","AR-283"],"piedra caifanes":["T-0770","AR-284"],"piensa en mi grupo mojado":["T-0771","AR-285"],"pitbull afrojack maldito alcohol":["T-0772","AR-286"],"quisiera ser alcohol caifanes":["T-0773","AR-290"],"ramon ayala tragos amargos":["T-0774","AR-291"],"raymix oye mujer":["T-0775","AR-292"],"rayos laser ya me hiciste mal":["T-0776","AR-293"],"ricardo arjona fuiste tu feat gaby moreno prensa libre":["T-0777","AR-294"],"rihanna umbrella orange version official music video ft jay z":["T-0778","AR-296"],"sayuri sopholov fuentes prod secunena video oficial":["T-0779","AR-300"],"sia big girls cry audio":["T-0780","AR-303"],"sin cadenas los pericos":["T-0781","AR-305"],"smash mouth i m a believer":["T-0782","AR-306"],"soda stereo de musica ligera official video":["T-0783","AR-307"],"supermerk2 la resaka video lyric":["T-0784","AR-057"],"supermerk2 que calor letra cumbia villera clasico de la vieja escuela":["T-0785","AR-057"],"tonta grupo mojado letra":["T-0786","AR-319"],"tu papa wachinanga video clip official":["T-0787","AR-320"],"viento caifanes":["T-0788","AR-322"],"visita enjambre":["T-0789","AR-324"],"wait for you ace":["T-0790","AR-326"],"willie colon talento de television letra no tiene talento pero es muy buena mosa":["T-0791","AR-329"],"wisin yandel me estas tentando official video":["T-0792","AR-330"],"yahritza y su esencia grupo frontera fragil official video":["T-0793","AR-331"],"zero 4 champ series drift champ high charge":["T-0794","AR-334"],"zoe labios rotos mtv unplugged":["T-0795","AR-002"],"quien dice letra marcos menchaca":["T-0796","AR-335"],"la matraca remix dj ninote dani flow official video":["T-0797","AR-341"],"04067 yurie kokubu just a joke":["T-0798",""],"69 party hidden afro ver":["T-0799",""],"anri shyness boy":["T-0800",""],"back to the funk hidden afro ver":["T-0801",""],"back to the funk live at nhk hall yes release tour 2018 ore to omae de boom boom boom":["T-0802",""],"baddest hidden afro version":["T-0803",""],"barflies at the beach":["T-0804",""],"be bold hidden afro ver":["T-0805",""],"boom boom haven live at nhk hall yes release tour 2018 ore to omae de boom boom boom":["T-0806",""],"boom boom heaven hidden afro ver":["T-0807",""],"catch a vibe":["T-0808",""],"chocolate flavor hidden afro ver":["T-0809",""],"colors hidden afro ver":["T-0810",""],"cuarteto de nos roberto video oficial":["T-0811",""],"dancehall magic":["T-0812",""],"dancehall magic hidden afro ver":["T-0813",""],"diamond dust popping life hidden afro ver":["T-0814",""],"eigo disco":["T-0815",""],"el cuarteto de nos el cinturon gris en vivo":["T-0816",""],"fitness funk":["T-0817",""],"fitness funk hidden afro ver":["T-0818",""],"flash light baby hidden afro ver":["T-0819",""],"flyers live at nhk hall yes release tour 2018 ore to omae de boom boom boom 2018 11 22":["T-0820",""],"flyers hidden afro ver":["T-0821",""],"freedom hidden afro ver":["T-0822",""],"funkasista hidden afro ver":["T-0823",""],"funky kitchen":["T-0824",""],"funky kitchen live at nhk hall yes release tour 2018 ore to omae de boom boom boom 2018 11 22":["T-0825",""],"funky kitchen hidden afro ver":["T-0826",""],"futari no natsu monogatari never ending summer":["T-0827",""],"get money hidden afro ver":["T-0828",""],"give me the night":["T-0829",""],"golden liar hidden afro ver":["T-0830",""],"hotel hidden afro ver":["T-0831",""],"inazuma jacket hidden afro ver":["T-0832",""],"jasmine hidden afro ver":["T-0833",""],"jinsei wa showtime":["T-0834",""],"jinsei wa showtime live at nhk hall yes release tour 2018 ore to omae de boom boom boom":["T-0835",""],"kaerimichi no blues":["T-0836",""],"kamisama hidden afro ver":["T-0837",""],"kirameki dancin":["T-0838",""],"kirameki dancin hidden afro ver":["T-0840",""],"la pa paradise hidden afro ver":["T-0841",""],"la pa paradise hidden afro version":["T-0842",""],"love is in the air nuage":["T-0843",""],"mayonaka priceless":["T-0844",""],"natural girl baby gold remix":["T-0845",""],"o te a ge da hidden afro ver":["T-0846",""],"oliver cheatham get down saturday night funk 1983 full hd":["T-0847",""],"once again hidden afro ver":["T-0848",""],"overnight superstar hidden afro ver":["T-0849",""],"peace love":["T-0850",""],"plastic love extended version 2nd reupload":["T-0851",""],"playback hidden afro ver":["T-0852",""],"rainbow":["T-0853",""],"revolution hidden afro ver":["T-0854",""],"ride on time hidden afro ver":["T-0855",""],"save our souls hidden afro ver":["T-0856",""],"scat beat":["T-0857",""],"scat beat live at nhk hall yes release tour 2018 ore to omae de boom boom boom 2018 11 22":["T-0858",""],"scat beat hidden afro ver":["T-0859",""],"seb 167 sun in the rain":["T-0860",""],"sexy lover hidden afro ver":["T-0861",""],"shiawaseno shanana":["T-0862",""],"shiawaseno shanana hidden afro ver":["T-0863",""],"sparkling night":["T-0864",""],"spicy madonna live at nhk hall yes release tour 2018 ore to omae de boom boom boom 2018 11 22":["T-0865",""],"stepper s fight":["T-0866",""],"summer suspicion 2020 remix":["T-0867",""],"sunday hidden afro ver":["T-0868",""],"sweet groove":["T-0869",""],"take me higher hidden afro ver":["T-0870",""],"time flies hidden afro ver":["T-0871",""],"tonight tonight tonight hidden afro ver":["T-0872",""],"you make me feel brand new hidden afro ver":["T-0873",""],"hit parade hidden afro ver":["T-0874",""],"hidden afro ver":["T-0888",""],"adrian bello esteman una noche mas videoclip oficial":["T-0889","AR-072"],"airport lady toshiki kadomatsu 1984":["T-0890","AR-074"],"ana torroja esteman problemas de conversacion":["T-0891","AR-078"],"anri remember summer days timely track 11":["T-0892","AR-079"],"bambi cuento los dias ft miranda":["T-0893","AR-087"],"beiby remix malilla cachirula loojan":["T-0894","AR-090"],"belanova rosa pastel":["T-0895","AR-091"],"bonsai videolyric alan sutton y las criaturitas de la ansiedad":["T-0896","AR-093"],"bronco adoro primera fila en vivo ft julieta venegas":["T-0897","AR-031"],"cafe tacvba eres video oficial":["T-0898","AR-097"],"caloncho brillo mio":["T-0899","AR-023"],"caloncho julia lyric video":["T-0900","AR-023"],"caloncho optimista":["T-0901","AR-023"],"caloncho palmar ft mon laferte":["T-0902","AR-023"],"chic le freak official music video":["T-0903","AR-100"],"chicle de menta maria daniela su sonido lasser":["T-0904","AR-101"],"combustion josean log":["T-0905","AR-103"],"cuarteto de nos cara de nada":["T-0906","AR-024"],"cuarteto de nos el perro de alcibiades":["T-0907","AR-024"],"cuarteto de nos en el cuarto de nico":["T-0908","AR-106"],"cuarteto de nos esplin":["T-0909","AR-024"],"cuarteto de nos ganaron los malos":["T-0910","AR-024"],"daniela spalla esteman besos y pendientes video oficial":["T-0911","AR-109"],"earth wind fire let s groove official hd video":["T-0912","AR-044"],"earth wind fire september official lyric video":["T-0913","AR-044"],"el cuarteto de nos invisible":["T-0914","AR-045"],"el cuarteto de nos maldito show video lyric":["T-0915","AR-045"],"el observador duplat esteman":["T-0916","AR-128"],"esteman adelante ft carla morrison":["T-0917","AR-006"],"esteman aqui estoy yo feat andrea echeverri video oficial":["T-0918","AR-006"],"esteman baila":["T-0919","AR-006"],"esteman cartagena":["T-0920","AR-006"],"esteman caotica belleza ft natalia lafourcade":["T-0921","AR-006"],"esteman como vez primera":["T-0922","AR-006"],"esteman el distractor":["T-0923","AR-006"],"esteman frenesi audio":["T-0924","AR-006"],"esteman fuimos amor":["T-0925","AR-006"],"esteman hasta morir lyric video":["T-0926","AR-006"],"esteman hasta que tu me quieras":["T-0927","AR-006"],"esteman mar ft josean log":["T-0928","AR-006"],"esteman noche sensorial":["T-0929","AR-006"],"esteman oh la la feat monsieur perine":["T-0930","AR-006"],"esteman reina leona":["T-0931","AR-006"],"esteman silencio":["T-0932","AR-006"],"esteman solo":["T-0933","AR-006"],"esteman true love ft monsieur perine juan pablo vega y la esteband":["T-0934","AR-006"],"esteman un dia en paris video oficial":["T-0935","AR-006"],"esteman caloncho mon laferte todos quieren ser un gato jazz":["T-0936","AR-134"],"esteman daniela spalla aeropuerto":["T-0937","AR-012"],"esteman daniela spalla amantes":["T-0938","AR-012"],"esteman daniela spalla bar de corazones rotos":["T-0939","AR-012"],"esteman daniela spalla duele lyric video":["T-0940","AR-012"],"esteman daniela spalla el acuerdo":["T-0941","AR-012"],"esteman daniela spalla llorando en el avion lyric video":["T-0942","AR-012"],"esteman daniela spalla nada que ver lyric video":["T-0943","AR-012"],"esteman daniela spalla no sabes amar lyric video":["T-0944","AR-012"],"esteman daniela spalla piensa en mi lyric video":["T-0945","AR-012"],"esteman daniela spalla salvaje":["T-0946","AR-012"],"esteman daniela spalla te alejas mas de mi":["T-0947","AR-012"],"esteman javiera mena amor libre":["T-0948","AR-135"],"esteman lila downs si volviera a nacer":["T-0949","AR-136"],"esteman miranda juan y paul":["T-0950","AR-137"],"esteman rozalen extranos":["T-0951","AR-138"],"esteman villano antillano noches de verano":["T-0952","AR-139"],"fey bailando por ti feat esteman video oficial":["T-0953","AR-142"],"futura give me sunshine":["T-0954","AR-149"],"georgel esteman raymix el noa noa remix ft celso pina mexican institute of sound":["T-0955","AR-150"],"good egg galaxy super mario galaxy music":["T-0956","AR-152"],"hello seahorse no es que no te quiera":["T-0957","AR-164"],"jamiroquai canned heat":["T-0958","AR-034"],"jamiroquai cosmic girl official video":["T-0959","AR-034"],"jamiroquai virtual insanity official video":["T-0960","AR-034"],"jarabe de palo agua":["T-0961","AR-021"],"jarabe de palo bonito videoclip oficial 4k":["T-0962","AR-050"],"jarabe de palo completo incompleto":["T-0963","AR-021"],"jarabe de palo depende":["T-0964","AR-021"],"jarabe de palo el lado oscuro":["T-0965","AR-021"],"jarabe de palo la flaca video oficial":["T-0966","AR-021"],"jarabe de palo me gusta como eres videoclip oficial":["T-0967","AR-050"],"julieta venegas algo esta cambiando":["T-0968","AR-014"],"julieta venegas andar conmigo video oficial":["T-0969","AR-014"],"julieta venegas bien o mal":["T-0970","AR-014"],"julieta venegas el presente video clip":["T-0971","AR-014"],"julieta venegas eres para mi video ft anita tijoux":["T-0972","AR-014"],"julieta venegas ese camino official video":["T-0973","AR-014"],"julieta venegas lento":["T-0974","AR-014"],"julieta venegas limon y sal video":["T-0975","AR-014"],"julieta venegas limon y sal letra":["T-0976","AR-014"],"julieta venegas me voy video stereo":["T-0977","AR-014"],"junko ohashi crystal city":["T-0978","AR-051"],"junko ohashi i love you so":["T-0979","AR-051"],"junko ohashi telephone number":["T-0980","AR-187"],"josean log alguien como tu":["T-0981","AR-015"],"josean log beso lyric video":["T-0982","AR-015"],"josean log chachacha lyric video":["T-0983","AR-015"],"josean log chachacha acustico":["T-0984","AR-015"],"josean log cuando te mueras video oficial":["T-0985","AR-015"],"josean log doma lyric video":["T-0986","AR-015"],"josean log la luna lyric video":["T-0987","AR-015"],"josean log pruebame a ti video oficial":["T-0988","AR-015"],"josean log si hay algo video oficial":["T-0989","AR-015"],"kaia lana esteman me haces mal video oficial":["T-0990","AR-189"],"kaoru akimoto dress down":["T-0991","AR-192"],"kendall pena esteman maldita cancion de pop":["T-0992","AR-198"],"la vida la vida josean log":["T-0993","AR-206"],"lali miranda mejor que vos official video":["T-0994","AR-207"],"leire martinez miranda el ruido video oficial":["T-0995","AR-208"],"los angeles azules acariname feat julieta venegas juan ingaramo jay de la cueva":["T-0996","AR-009"],"los angeles azules mis sentimientos ft ximena sarinana":["T-0997","AR-009"],"los angeles azules morir de amor ft miguel bose":["T-0998","AR-009"],"los angeles azules nunca es suficiente ft natalia lafourcade live":["T-0999","AR-009"],"los angeles azules sofia reyes esteman esa parte de mi":["T-1000","AR-233"],"mai yamane tasogare 1980":["T-1001","AR-235"],"mariya takeuchi oh no oh yes":["T-1002","AR-237"],"mariya takeuchi september lyrics kan rom eng":["T-1003","AR-238"],"masayoshi takanaka 01 beleze pula brasilian skies 1978":["T-1004","AR-017"],"masayoshi takanaka 02 brasilian skies brasilian skies 1978":["T-1005","AR-017"],"masayoshi takanaka 03 nights brasilian skies 1978":["T-1006","AR-017"],"masayoshi takanaka 04 i remember clifford 1978":["T-1007","AR-017"],"masayoshi takanaka 05 star wars samba brasilian skies 1978":["T-1008","AR-017"],"masayoshi takanaka 06 disco b brasilian skies 1978":["T-1009","AR-017"],"masayoshi takanaka 07 funky holo holo bird brasilian skies 1978":["T-1010","AR-017"],"masayoshi takanaka 08 izu amanatsu natto vendor brasilian skies 1978":["T-1011","AR-017"],"masayoshi takanaka santigo bay rendez vous":["T-1012","AR-239"],"meiko nakahara dance in the memories":["T-1013","AR-244"],"meiko nakahara private beach":["T-1014","AR-245"],"michael jackson don t stop til you get enough official video upscaled":["T-1015","AR-249"],"miguel bose ximena sarinana aire soy videoclip oficial":["T-1016","AR-251"],"miranda abraham mateo por ese hombre official video":["T-1017","AR-254"],"miranda ana mena como amigos official video":["T-1018","AR-255"],"miranda bailamama despierto amandote lyric video":["T-1019","AR-256"],"miranda bandalos chinos navidad official video":["T-1020","AR-257"],"miranda ca7riel don official video":["T-1021","AR-258"],"miranda chano mentia official video":["T-1022","AR-259"],"miranda cristian castro prisionero official video":["T-1023","AR-260"],"miranda dillom dos official video":["T-1024","AR-261"],"miranda emilia uno los dos official video":["T-1025","AR-262"],"miranda emmanuel horvilleur juan ingaramo traicion official video":["T-1026","AR-263"],"miranda fito paez igual a nadie lyric video":["T-1027","AR-264"],"miranda francisca valenzuela enamorada official video":["T-1028","AR-265"],"miranda javiera mena entre las dos official video":["T-1029","AR-266"],"miranda kenia os siempre que lo beso official video":["T-1030","AR-267"],"miranda lali yo te dire official video":["T-1031","AR-268"],"miranda leo rizzi sin solucion lyric video":["T-1032","AR-269"],"miranda los tabaleros por amar al amor":["T-1033","AR-270"],"miranda sofia reyes ya lo sabia official audio":["T-1034","AR-271"],"miranda tini me gusta official video":["T-1035","AR-272"],"miranda vicentico pluton official video":["T-1036","AR-273"],"miranda young cister una loca historia de amor lyric video":["T-1037","AR-274"],"miranda don video oficial":["T-1038","AR-030"],"miranda hola letra":["T-1039","AR-030"],"miranda me gustas tanto letra":["T-1040","AR-030"],"miranda perfecta video oficial":["T-1041","AR-030"],"nanahoshi kangengakudan meikaruza instrumental":["T-1042","AR-054"],"nanahoshi kangengakudan meikaruza with vocals":["T-1043","AR-054"],"natalia lafourcade el amor acaba":["T-1044","AR-018"],"natalia lafourcade en el 2000 2da version video":["T-1045","AR-018"],"natalia lafourcade hasta la raiz":["T-1046","AR-018"],"natalia lafourcade imposible con leon larregui":["T-1047","AR-018"],"natalia lafourcade lo que construimos lyric video":["T-1048","AR-018"],"natalia lafourcade nunca es suficiente":["T-1049","AR-018"],"natalia lafourcade tu si sabes quererme en manos de los macorinos":["T-1050","AR-018"],"robleis x miranda loro official video":["T-1051","AR-297"],"s kiyotaka omega tribe asphalt lady":["T-1052","AR-298"],"santiago cruz miranda la memoria de los sentimientos video oficial":["T-1053","AR-299"],"silvestre y la naranja esteman vencimiento video oficial":["T-1054","AR-304"],"sin bandera mientes tan bien":["T-1055","AR-056"],"sin bandera que lloro video":["T-1056","AR-056"],"super bell hill short intro super mario 3d world ost":["T-1057","AR-313"],"taeko ohnuki 4 00 am 1978":["T-1058","AR-314"],"tomoko aran i m in love warner bros records 1983":["T-1059","AR-318"],"yasuha flyday chinatown":["T-1060","AR-332"],"yurie kokubu i wanna be with you":["T-1061","AR-058"],"yurie kokubu taxi man":["T-1062","AR-058"],"amor completo":["T-1063",""],"amor completo mon laferte letra":["T-1064",""],"arrullo de estrellas live 8 11 14":["T-1065",""],"beso":["T-1066",""],"caminamos":["T-1067",""],"de hielo":["T-1068",""],"desvelado":["T-1069",""],"dueles":["T-1070",""],"el balcon de paul":["T-1071",""],"el lado soleado de la calle":["T-1072",""],"fantasmas":["T-1073",""],"habla tu espejo":["T-1074",""],"hola karma":["T-1075",""],"hombre con alas":["T-1076",""],"insaciable":["T-1077",""],"invisible":["T-1078",""],"inventame":["T-1079",""],"la chispa adecuada bendecida 3":["T-1080",""],"lo que siento por ti":["T-1081",""],"malherido":["T-1082",""],"mentia":["T-1083",""],"mirada de nylon":["T-1084",""],"mis sentimientos":["T-1085",""],"nadie como tu":["T-1086",""],"no hay mal que dure zoe":["T-1087",""],"nunca es suficiente":["T-1088",""],"prisionero":["T-1089",""],"prometiste mtv unplugged en vivo":["T-1090",""],"que tengas suertecita":["T-1091",""],"quedate esta noche":["T-1092",""],"razones":["T-1093",""],"ritmo y decepcion":["T-1094",""],"solo estoy sobreviviendo":["T-1095",""],"tiene espinas el rosal live ft jenny and the mexicats":["T-1096",""],"traicion":["T-1097",""],"tu falta de querer en vivo":["T-1098",""],"vida ingrata":["T-1099",""],"vuelve por favor en vivo":["T-1100",""],"ya no se que hacer conmigo":["T-1101",""],"bunbury y al final":["T-1102","AR-019"],"bunbury alicia expulsada al pais de las maravillas":["T-1103","AR-019"],"bunbury infinito":["T-1104","AR-019"],"bunbury lady blue":["T-1105","AR-019"],"bunbury prisioneros videoclip":["T-1106","AR-094"],"bunbury si":["T-1107","AR-019"],"bunbury sacame de aqui videoclip oficial":["T-1108","AR-019"],"carla morrison compartir video oficial":["T-1109","AR-013"],"carla morrison devuelvete letra":["T-1110","AR-013"],"carla morrison disfruto letra":["T-1111","AR-013"],"carla morrison dejenme llorar video oficial ft leonel garcia":["T-1112","AR-013"],"carla morrison eres tu video oficial":["T-1113","AR-013"],"carla morrison eres tu letra":["T-1114","AR-013"],"carla morrison hasta la piel letra":["T-1115","AR-013"],"carla morrison no vuelvo jamas letra":["T-1116","AR-013"],"carla morrison te regalo letra":["T-1117","AR-013"],"carla morrison todo pasa letra":["T-1118","AR-013"],"enrique bunbury con miren iza tulsa frente a frente videoclip oficial":["T-1119","AR-133"],"leonel garcia carla morrison que lloro video visual":["T-1120","AR-210"],"mon laferte amor completo":["T-1121","AR-010"],"mon laferte amarrame ft juanes":["T-1122","AR-010"],"mon laferte antes de ti":["T-1123","AR-010"],"mon laferte inventame":["T-1124","AR-010"],"mon laferte mi buen amor ft enrique bunbury":["T-1125","AR-010"],"mon laferte otra noche de llorar official video":["T-1126","AR-010"],"mon laferte si tu me quisieras audio":["T-1127","AR-010"],"mon laferte si tu me quisieras":["T-1128","AR-010"],"mon laferte supermercado visualizer":["T-1129","AR-010"],"mon laferte tu falta de querer":["T-1130","AR-010"],"mon laferte tu falta de querer en vivo":["T-1131","AR-010"],"mon laferte tu falta de querer lyric video":["T-1132","AR-010"],"mon laferte vuelve por favor en vivo":["T-1133","AR-010"],"via lactea zoe":["T-1134","AR-325"],"zoe mexican group nada":["T-1135","AR-059"],"zoe mexican group reptilectric":["T-1136","AR-059"],"zoe 10 a m":["T-1137","AR-002"],"zoe al final lyric video":["T-1138","AR-002"],"zoe andromeda audio":["T-1139","AR-002"],"zoe arrullo de estrellas official video":["T-1140","AR-002"],"zoe aztlan lyric video":["T-1141","AR-002"],"zoe azul":["T-1142","AR-002"],"zoe azul lyric video":["T-1143","AR-002"],"zoe clarividad lyric video":["T-1144","AR-002"],"zoe corazon atomico official lyric video":["T-1145","AR-002"],"zoe camara lenta audio":["T-1146","AR-002"],"zoe camara lenta lyric video":["T-1147","AR-002"],"zoe dead mtv unplugged":["T-1148","AR-002"],"zoe deja te conecto video":["T-1149","AR-002"],"zoe dos mil trece lyric video":["T-1150","AR-002"],"zoe el duelo":["T-1151","AR-002"],"zoe ella es magia lyric video":["T-1152","AR-002"],"zoe fantasma lyric video":["T-1153","AR-002"],"zoe fiebre":["T-1154","AR-002"],"zoe fin de semana":["T-1155","AR-002"],"zoe game over shanghai liu yang river audio":["T-1156","AR-002"],"zoe hielo":["T-1157","AR-002"],"zoe karmadame":["T-1158","AR-002"],"zoe luci lyric video":["T-1159","AR-002"],"zoe luna mtv unplugged":["T-1160","AR-002"],"zoe miel video":["T-1161","AR-002"],"zoe nada mtv unplugged":["T-1162","AR-002"],"zoe no me destruyas mtv unplugged":["T-1163","AR-002"],"zoe nunca official lyric video":["T-1164","AR-002"],"zoe nunca mtv unplugged":["T-1165","AR-002"],"zoe oropel lyric video":["T-1166","AR-002"],"zoe poli":["T-1167","AR-002"],"zoe poli love mtv unplugged":["T-1168","AR-002"],"zoe popular":["T-1169","AR-002"],"zoe renacer audio":["T-1170","AR-002"],"zoe s o s audio":["T-1171","AR-002"],"zoe s o s audio tricky remix":["T-1172","AR-002"],"zoe skr":["T-1173","AR-002"],"zoe sombras":["T-1174","AR-002"],"zoe sombras mtv unplugged":["T-1175","AR-002"],"zoe sone mtv unplugged":["T-1176","AR-002"],"zoe temor y temblor lyric video":["T-1177","AR-002"],"zoe tepoztlan lyric video":["T-1178","AR-002"],"zoe velur":["T-1179","AR-002"],"zoe venus audio":["T-1180","AR-002"],"zoe vinyl official lyric video":["T-1181","AR-002"],"zoe via lactea official lyric video":["T-1182","AR-002"],"zoe ultimos dias lyric video":["T-1183","AR-002"],"1":["T-1184",""],"2 1759125618093":["T-1185",""],"3 1759125978549":["T-1186",""],"among us roll reveal earrape":["T-1187",""],"anonimo":["T-1188",""],"aww sound effect":["T-1189",""],"breve descripcion de mi persona":["T-1190",""],"exactly 1 second of megalovania":["T-1191",""],"meme de esqueleto con sonriente":["T-1192",""],"poyo kirby sound effect":["T-1193",""],"rana saltando y riendo":["T-1194",""]},BBA=["AR-086", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-049", "AR-049", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-315", "AR-316", "AR-003", "AR-085", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003", "AR-003"];
+const P2=n=>String(n).padStart(2,'0');
+const EXP={ID:12,IDF:24,INT:20,ART:12,OUT:16,CON:30,CG:16,HM:5,HT:5,HN:5,HD:5,TH:24,DIA:7,REP:8,WEL:8,BYE:6,JIN:8,PSA:8,DED:10,HOR:12,TRA:8,AN:12,MA:12,TA:12,NO:12,MD:12,CO:11,NT:10,NU:10,CF:8,ZO:8,EB:8,DM:8,CU:8,PM:8,RE:8,EL:8,CP:8,BB:154};
+const EXPT=Object.values(EXP).reduce((a,b)=>a+b,0);
+function savedMsg(){
+  const k=Object.keys(VOX),T=k.filter(x=>/^T-/.test(x)).length,A=k.filter(x=>/^AR-/.test(x)).length;
+  return '💾 '+tracks.length+' canciones'+(k.length?' · 🎙️ '+(k.length-T-A)+'/'+EXPT+' frases · '+T+'/'+tracks.length+' títulos · '+A+' artistas':'')+' guardadas';
+}
+function sc(t){
+  if(t._sc)return t._sc;
+  const bi=bbIdx(t);
+  return t._sc=bi?['T-'+String(bi).padStart(4,'0'),BBA[bi-1]||'']:(SM[n2(t.name)]||['','']);
+}
+let recent=[],hist=[],lastSB=null,voxTok=0;
+function pk(a){
+  a=a.filter(c=>VOX[c]);if(!a.length)return null;
+  const b=a.filter(c=>!recent.includes(c)),p=b.length?b:a,c=p[Math.floor(Math.random()*p.length)];
+  recent.push(c);if(recent.length>20)recent.shift();return c;
+}
+const ad=(s,...c)=>{if(c.every(Boolean))s.push(...c)};
+const fam=t=>t?(grp(t)||blocksOf(t)[0]||''):'';
+function voxPick(kind,t){
+  if(!t)return null;
+  const bi=bbIdx(t),p2=P2(bi),g=grp(t),b=curBlock(),P=[];
+  if(bi){P.push(kind==='intro'?['BB-'+p2+'A','BB-'+p2+'C']:['BB-'+p2+'B']);P.push(cd('BB-G',16,''))}
+  if(g)P.push(cd(g,8));
+  if(BP[b])P.push(cd(BP[b],12));
+  if(bi&&b==='noche')P.push(cd('NU',10));
+  const ok=P.map(x=>x.filter(c=>VOX[c])).filter(x=>x.length);
+  if(!ok.length)return null;
+  const pl=ok.find(()=>Math.random()<.6)||ok[ok.length-1];
+  return pl[Math.floor(Math.random()*pl.length)];
+}
+function composePre(prev,nxt,first){
+  const s=[],now=new Date(),bl=curBlock()==='todo'?hourBlock():curBlock(),HB={manana:'HM',tarde:'HT',noche:'HN',madrugada:'HD'};
+  if(first){ad(s,pk(cd('WEL',8)));if(Math.random()<.5)ad(s,pk([...cd('IDF',24),...cd('JIN',8)]))}
+  if(lastSB&&bl!==lastSB)ad(s,pk(cd(HB[bl],5)));
+  lastSB=bl;
+  if(!first){
+    const ps=sc(prev||{}),ch=fam(prev)!==fam(nxt),x=Math.random();
+    if(Math.random()<.6&&VOX[ps[0]]){
+      const o=pk(cd('OUT',16));
+      if(o){s.push(o,ps[0]);if(VOX[ps[1]]&&Math.random()<.35){const a=pk(cd('ART',12));if(a)s.push(a,ps[1])}}
+    }
+    if(ch&&Math.random()<.5)ad(s,pk(cd('CG',16)));
+    else if(x<.12)ad(s,pk([...cd('IDF',24),...cd('JIN',8)]));
+    else if(x<.2)ad(s,pk(['TH-'+P2(now.getHours())]));
+    else if(x<.24)ad(s,pk(['DIA-'+(now.getDay()||7)]));
+    else if(x<.4)ad(s,pk([...cd('PSA',8),...cd('DED',10),...cd('HOR',12),...cd('TRA',8),...cd('AN',12),...cd('CO',11),...cd('NT',10),...cd('ID',12)]));
+    else if(x<.5)ad(s,voxPick('pre',prev));
+    if(hist.includes(order[pos]))ad(s,pk(cd('REP',8)));
+    if(Math.random()<.5)ad(s,pk(cd('CON',30)));
+  }
+  return s;
+}
+function composeIntro(nxt){
+  const s=[],ns=sc(nxt);
+  if(VOX[ns[0]]&&Math.random()<.85){
+    const f=pk(cd('INT',20));
+    if(f){s.push(f,ns[0]);if(VOX[ns[1]]&&Math.random()<.5){const a=pk(cd('ART',12));if(a)s.push(a,ns[1])}return s}
+  }
+  ad(s,voxPick('intro',nxt));
+  return s;
+}
+function playSeq(codes){
+  const tok=++voxTok,A=codes.map(c=>{const a=new Audio(VOX[c]);a.preload='auto';return a});
+  return new Promise(res=>{
+    let i=0;
+    const go=()=>{if(tok!==voxTok||i>=A.length){curVox=null;res();return}const a=A[i++];curVox=a;a.onended=a.onerror=go;a.play().catch(go)};
+    go();
+  });
+}
+function stopSay(){sayId++;seq++;voxTok++;busy=false;speechSynthesis.cancel();if(curVox){const a=curVox;curVox=null;a.pause();a.dispatchEvent(new Event('ended'))}au.volume=$('#vol').value/100;$('#onair').textContent=''}
+const NAMES={manana:'la mañana',tarde:'la tarde',noche:'la noche, en modo driver',madrugada:'la madrugada'};
+async function sayK(kind,t,txt){
+  if(!dj)return;
+  if(!Object.keys(VOX).length){
+    if(kind==='pre'){const bl=curBlock()==='todo'?hourBlock():curBlock();if(lastSB&&bl!==lastSB)txt='Esto es Ficti 1.2 FM. Entramos en '+NAMES[bl]+'. '+txt;lastSB=bl}
+    return say(txt);
+  }
+  const nxt=tracks[order[pos]]||t,q=kind==='pre'?composePre(t,nxt,t===null):composeIntro(t);
+  if(!q.length)return;
+  sayId++;speechSynthesis.cancel();
+  await playSeq(q);
+}
+function intro(t){
+  const n=t.title,a=t.artist,st=Math.random()<.5?'Esto es Ficti 1.2 FM. ':'';
+  return pick(a?[`Esta canción es ${n}, de ${a}.`,`${st}Y ahora suena ${n}, de ${a}.`,`${st}Prepárate, que viene ${a} con ${n}.`,`Súbele, que viene ${n}, de ${a}.`]:[`${st}Esta canción es ${n}.`,`Y ahora suena ${n}.`,`Súbele, que viene ${n}.`]);
+}
+au.addEventListener('loadstart',()=>{if(cur>=0){hist.push(cur);if(hist.length>40)hist.shift()}});
+
+
+/* ===== v4: herramientas utiles ===== */
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}};
+let FAV=ld('ficti-fav'),BAN=ld('ficti-ban'),favOnly=false,djEvery=+(ld('ficti-dj').n||1),djN=0,djSkip=false,errN=0,wl=null,sleepT=null;
+const sv=()=>{try{localStorage.setItem('ficti-fav',JSON.stringify(FAV));localStorage.setItem('ficti-ban',JSON.stringify(BAN))}catch(e){}};
+const cname=()=>tracks[cur]&&tracks[cur].name;
+const note=m=>{const e=$('#toast');e.textContent=m;setTimeout(()=>{if(e.textContent===m)e.textContent=''},3500)};
+$('#every').value=djEvery;
+function makeOrder(){
+  const bk=curBlock(),all=tracks.map((_,i)=>i).filter(i=>!BAN[tracks[i].name]);
+  let idx=all.filter(i=>favOnly?FAV[tracks[i].name]:(bk==='todo'||blocksOf(tracks[i]).includes(bk)));
+  if(idx.length<3)idx=all;
+  const w=[];idx.forEach(i=>{w.push(i);if(shuffle&&!favOnly&&FAV[tracks[i].name])w.push(i)});
+  if(shuffle){for(let i=w.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[w[i],w[j]]=[w[j],w[i]]}
+    for(let i=1;i<w.length;i++)if(w[i]===w[i-1]){const j=(i+1)%w.length;[w[i],w[j]]=[w[j],w[i]]}}
+  order=w;pos=order.indexOf(cur);updateMood(idx.length);
+}
+const _um=updateMood;updateMood=function(n){_um(n);if(favOnly&&$('#mood'))$('#mood').textContent+=' · ⭐'};
+function rebuild(){
+  $('#count').textContent=tracks.length+' canciones';
+  const L=$('#list');L.innerHTML='';
+  if(!tracks.length){L.innerHTML='<div class="empty">Sube tu carpeta o zip con canciones y empieza la radio.</div>';return}
+  const q=norm($('#q').value||'').trim();
+  if(!q||!order.length)makeOrder();
+  const inSet=new Set(order);let n=0;
+  tracks.forEach((t,i)=>{
+    if(!(q?norm(t.name).includes(q):inSet.has(i)))return;
+    if(++n>150)return;
+    const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('span');
+    d.className='it'+(i===cur?' cur':'')+(BAN[t.name]?' ban':'');s.className='tt';b.className='bk';
+    const lab=()=>s.textContent=(FAV[t.name]?'⭐ ':'')+(disp(t).a?disp(t).a+' – ':'')+disp(t).t;lab();
+    s.onclick=()=>{stopSay();pos=order.indexOf(i);playIdx(i,false)};
+    const chip=(ic,on,f)=>{const e=document.createElement('button');e.textContent=ic;e.className=on?'on':'';e.onclick=ev=>{ev.stopPropagation();f();e.classList.toggle('on')};b.appendChild(e)};
+    Object.keys(ICON).forEach(k=>chip(ICON[k],blocksOf(t).includes(k),()=>setOV(t,k)));
+    chip('⭐',FAV[t.name],()=>{FAV[t.name]?delete FAV[t.name]:FAV[t.name]=1;sv();lab()});
+    chip('🚫',BAN[t.name],()=>{BAN[t.name]?delete BAN[t.name]:BAN[t.name]=1;sv();d.classList.toggle('ban')});
+    d.append(s,b);L.appendChild(d);
+  });
+  if(n>150){const m=document.createElement('div');m.className='empty';m.textContent='Mostrando 150 de '+n+'. Usa el buscador.';L.appendChild(m)}
+}
+$('#fav').onclick=()=>{const n=cname();if(!n)return;FAV[n]?delete FAV[n]:FAV[n]=1;sv();$('#fav').classList.toggle('on',!!FAV[n]);note(FAV[n]?'⭐ Favorita: sonará más seguido':'Quitada de favoritas');makeOrder()};
+$('#ban').onclick=()=>{const n=cname();if(!n)return;BAN[n]?delete BAN[n]:BAN[n]=1;sv();note(BAN[n]?'🚫 Oculta: ya no sonará':'Restaurada');makeOrder();rebuild();if(BAN[n]){stopSay();goNext(false)}};
+au.addEventListener('loadstart',()=>$('#fav').classList.toggle('on',!!FAV[cname()]));
+$('#favonly').onclick=e=>{favOnly=!favOnly;e.target.classList.toggle('on',favOnly);makeOrder();rebuild();note(favOnly?(Object.keys(FAV).length<3?'Marca al menos 3 favoritas con ⭐ para usar este modo':'Solo suenan tus favoritas'):'Vuelve la programación normal')};
+/* locutor: cada cuantas canciones */
+const _sk=sayK;
+sayK=async function(kind,t,txt){
+  if(kind==='pre'){const bl=curBlock()==='todo'?hourBlock():curBlock();djSkip=!(t===null||(lastSB&&bl!==lastSB))&&djEvery>1&&(++djN%djEvery)!==0}
+  if(djSkip)return;
+  return _sk(kind,t,txt);
+};
+$('#every').onchange=e=>{djEvery=+e.target.value;try{localStorage.setItem('ficti-dj',JSON.stringify({n:djEvery}))}catch(x){}};
+/* temporizador de apagado */
+async function sleepNow(){
+  $('#sleep').value='0';const v=$('#vol').value/100;
+  if(!au.paused&&Object.keys(VOX).length){const c=pk(cd('BYE',6));if(c){au.volume=v*.25;await playSeq([c])}}
+  for(let k=0;k<25;k++){au.volume=Math.max(0,au.volume-v/25);await wait(160)}
+  au.pause();stopSay();note('😴 Radio apagada por el temporizador');
+}
+$('#sleep').onchange=e=>{clearTimeout(sleepT);const m=+e.target.value;if(!m){note('Temporizador apagado');return}note('😴 Se apagará en '+m+' min');sleepT=setTimeout(sleepNow,m*60000)};
+/* pantalla activa */
+async function wlOn(){try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){}}
+$('#wl').onclick=async e=>{
+  if(!navigator.wakeLock){note('Tu navegador no permite mantener la pantalla activa');return}
+  if(wl){await wl.release();wl=null;e.target.classList.remove('on')}else{await wlOn();e.target.classList.toggle('on',!!wl)}
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('#wl').classList.contains('on')&&!wl)wlOn()});
+/* si una canción falla, pasa a la siguiente */
+au.addEventListener('error',()=>{if(cur>=0&&errN++<4){note('⚠️ No pude reproducir esa canción, sigo con otra');setTimeout(()=>goNext(false),400)}});
+au.addEventListener('playing',()=>{errN=0});
+/* teclado */
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  const k=e.code,v=$('#vol');
+  if(k==='Space'){e.preventDefault();$('#play').click()}else if(k==='ArrowRight')$('#next').click();else if(k==='ArrowLeft')$('#prev').click();
+  else if(k==='ArrowUp'){v.value=Math.min(100,+v.value+5);au.volume=v.value/100}else if(k==='ArrowDown'){v.value=Math.max(0,+v.value-5);au.volume=v.value/100}
+  else if(k==='KeyF')$('#fav').click();
+});
+/* que me falta grabar */
+function pendingText(){
+  const miss=(p,n)=>(p==='DIA'?[1,2,3,4,5,6,7].map(i=>'DIA-'+i):cd(p,n)).filter(c=>!VOX[c]);
+  const ph=Object.entries(EXP).filter(([k])=>k!=='BB').map(([k,n])=>{const m=miss(k,n);return m.length?k+' ('+m.length+'/'+n+'): '+m.join(', '):''}).filter(Boolean);
+  const bg=miss('BB-G',0).length,bgm=cd('BB-G',16,'').filter(c=>!VOX[c]);
+  let bb=0;for(let i=1;i<=46;i++)['A','B','C'].forEach(x=>{if(!VOX['BB-'+P2(i)+x])bb++});
+  const tm=tracks.filter(t=>sc(t)[0]&&!VOX[sc(t)[0]]).sort((a,b)=>sc(a)[0]<sc(b)[0]?-1:1);
+  const am={};tm.forEach(t=>{const a=sc(t)[1];if(a&&!VOX[a]){(am[a]=am[a]||{n:t.artist||'(mira el Excel)',c:0}).c++}});
+  const al=Object.entries(am).sort((a,b)=>b[1].c-a[1].c);
+  return 'FRASES QUE FALTAN\n'+(ph.join('\n')||'Ninguna, ¡todas grabadas!')+'\nBB-G: '+bgm.length+'/16 · BB por canción: '+bb+'/138 por grabar\n\nTÍTULOS QUE FALTAN: '+tm.length+' (primeros 50)\n'+tm.slice(0,50).map(t=>sc(t)[0]+' · '+(t.artist?t.artist+' – ':'')+t.title).join('\n')+'\n\nARTISTAS QUE FALTAN: '+al.length+' (los 30 con más canciones)\n'+al.slice(0,30).map(([c,o])=>c+' · '+o.n+' ('+o.c+')').join('\n');
+}
+$('#pend').onclick=()=>{$('#lst').hidden=false;$('#ltxt').value=pendingText();$('#lst').scrollIntoView({behavior:'smooth'})};
+/* copia de seguridad */
+$('#bkx').onclick=()=>{const x=$('#bk');x.value=JSON.stringify({OV,FAV,BAN,mode,styleName,voiceName,djEvery});x.select();try{navigator.clipboard.writeText(x.value);note('Copiado: guárdalo en tus notas')}catch(e){}};
+$('#bki').onclick=()=>{
+  try{
+    const d=JSON.parse($('#bk').value);OV=d.OV||{};FAV=d.FAV||{};BAN=d.BAN||{};
+    if(d.mode){mode=d.mode;$('#blk').value=mode}if(d.styleName){styleName=d.styleName;$('#style').value=styleName}if(d.voiceName!==undefined)voiceName=d.voiceName;
+    if(d.djEvery){djEvery=+d.djEvery;$('#every').value=djEvery}
+    try{localStorage.setItem('ficti-bk',JSON.stringify(OV));localStorage.setItem('ficti-set',JSON.stringify({mode,styleName,voiceName}));localStorage.setItem('ficti-dj',JSON.stringify({n:djEvery}))}catch(x){}sv();
+    tracks.forEach(t=>delete t._b);makeOrder();rebuild();note('✅ Ajustes restaurados');
+  }catch(e){note('⚠️ Ese texto no es una copia válida')}
+};
+
+/* ===== v5: guion completo con voz del navegador + reproduccion en segundo plano ===== */
+const TXT={"IDF-01":"Esto es Ficti 1.2 FM, donde la música nunca pide permiso.","IDF-02":"Ficti 1.2 FM. Suena igual de bien en tu cuarto que en el carro.","IDF-03":"Estás en Ficti 1.2 FM. No toques nada, que te va a gustar.","IDF-04":"Ficti 1.2 FM, la estación que no te pregunta cómo te sientes: te lo canta.","IDF-05":"Esto es Ficti 1.2 FM. Aquí todo suena mejor con el volumen arriba.","IDF-06":"Ficti 1.2 FM: sin comerciales de los verdaderos. Los míos son mucho mejores.","IDF-07":"Ficti 1.2 FM, transmitiendo desde el futuro, con música del pasado y actitud del presente.","IDF-08":"Si esto fuera una película, esta sería la banda sonora. Esto es Ficti 1.2 FM.","IDF-09":"Ficti 1.2 FM. La radio con neón en el alma.","IDF-10":"Esto es Ficti 1.2 FM. Tú mandas el ánimo, yo pongo la música.","IDF-11":"Ficti 1.2 FM. No hay mapa, pero siempre llegas a la canción correcta.","IDF-12":"Esto es Ficti 1.2 FM: tu estación, tus rolas, mi voz y cero explicaciones.","IDF-13":"Ficti 1.2 FM, la radio que no se apaga aunque tú te distraigas.","IDF-14":"Esto es Ficti 1.2 FM. Pon atención: lo bueno apenas viene.","IDF-15":"Ficti 1.2 FM, la estación favorita de tu vecino, aunque no lo admita.","IDF-16":"Esto es Ficti 1.2 FM. Mil y pico canciones, cero pretextos.","IDF-17":"Ficti 1.2 FM. Aquí el silencio es solo una pausa dramática.","IDF-18":"Esto es Ficti 1.2 FM, donde el eurobeat y la balada comparten cabina sin pelearse.","IDF-19":"Ficti 1.2 FM. Una radio hecha con cariño, mala fama y buen gusto.","IDF-20":"Esto es Ficti 1.2 FM. Respira, relájate y deja que suene.","IDF-21":"Ficti 1.2 FM, la única estación donde el locutor se equivoca y aun así gana.","IDF-22":"Esto es Ficti 1.2 FM. Aquí la música no se escucha: se vive.","IDF-23":"Ficti 1.2 FM. Cada canción llega justo cuando la necesitas.","IDF-24":"Esto es Ficti 1.2 FM. Quédate. Aquí siempre hay otra buena.","INT-01":"Esto es Ficti 1.2 FM. Esta canción es","INT-02":"Y ahora, en Ficti 1.2 FM, suena","INT-03":"Prepárate, que viene","INT-04":"Súbele el volumen, porque ahora te toca","INT-05":"Aquí en Ficti 1.2 FM, lo que sigue se llama","INT-06":"Directo a tus oídos, esta es","INT-07":"No cambies de estación, que ahora viene","INT-08":"Con ustedes, en Ficti 1.2 FM:","INT-09":"Ahora sí, esta canción es","INT-10":"Atención, que esto que viene se llama","INT-11":"Esto es Ficti 1.2 FM. Y la que sigue es","INT-12":"Sin más rodeos, te presento","INT-13":"Agárrate bien, porque suena","INT-14":"Lo que estás a punto de escuchar se llama","INT-15":"En esta estación, ahora te toca","INT-16":"Y para que no se enfríe esto, aquí está","INT-17":"Esto es Ficti 1.2 FM, y lo que viene es","INT-18":"Ahora mismo, en tu radio, empieza","INT-19":"A ver si te la sabes. Esta se llama","INT-20":"Aquí va una de las buenas:","ART-01":"de","ART-02":"interpretada por","ART-03":"y la canta","ART-04":"con la voz de","ART-05":"cortesía de","ART-06":"una de","ART-07":"firmada por","ART-08":"a cargo de","ART-09":"y quien la hace es","ART-10":"de la autoría de","ART-11":"en la voz de","ART-12":"y el responsable se llama","OUT-01":"Eso fue","OUT-02":"Acabas de escuchar","OUT-03":"Y así sonó","OUT-04":"Se acabó","OUT-05":"Esa fue","OUT-06":"Eso que sonó se llama","OUT-07":"Qué manera de sonar:","OUT-08":"Eso fue, ni más ni menos,","OUT-09":"Y se fue","OUT-10":"Para los que se la perdieron, esa fue","OUT-11":"Una más para la colección:","OUT-12":"Tremenda,","OUT-13":"Dime si no estuvo buena:","OUT-14":"Quedó guardada en Ficti 1.2 FM:","OUT-15":"Eso fue lo que escuchaste:","OUT-16":"Gracias por escuchar","CON-01":"Y no nos detenemos.","CON-02":"Seguimos con la fiesta.","CON-03":"Cambiamos de ritmo.","CON-04":"Ya que estamos en esto,","CON-05":"Lo que viene te va a gustar todavía más.","CON-06":"Respira hondo, que sigue otra buena.","CON-07":"Sin pausas, sin comerciales y sin remordimientos.","CON-08":"Aquí no hay descanso para los oídos.","CON-09":"No te levantes, que apenas empieza lo bueno.","CON-10":"Y ahora, algo que nadie te va a poder quitar de la cabeza.","CON-11":"Un segundo, que acomodo mis papeles.","CON-12":"Sigo, porque ustedes lo piden.","CON-13":"Hablando de buenas rolas,","CON-14":"Y como una canción llama a otra,","CON-15":"Se cierra un capítulo. Abrimos otro.","CON-16":"Cada canción es una puerta, y esta es la que sigue.","CON-17":"Para que no se enfríe el ambiente,","CON-18":"Mantén el volumen donde está,","CON-19":"Y de ahí, directo a lo siguiente.","CON-20":"Un cambio de aire nunca viene mal.","CON-21":"Esta radio no sabe de pausas largas.","CON-22":"La banda lo pidió, el locutor lo cumple.","CON-23":"Y aquí es donde se pone interesante.","CON-24":"Dame un segundo y te la pongo.","CON-25":"Tú sigue en lo tuyo, que yo sigo en lo mío: poner música.","CON-26":"Ahora, de la mano de la anterior,","CON-27":"Y si la anterior te dejó con ganas,","CON-28":"Un trago de agua y seguimos.","CON-29":"Del mismo lado de la calle,","CON-30":"En la misma frecuencia, pero en otro mundo:","CG-01":"Cambio de planeta musical en tres, dos, uno.","CG-02":"Del reggaetón al rock sin escalas.","CG-03":"Del eurobeat a la balada sin parar en la gasolinera.","CG-04":"Esto es un cambio de ambiente. Respira.","CG-05":"Dejamos atrás lo anterior y vamos por algo muy distinto.","CG-06":"Cambio de vibra, pero la misma buena radio.","CG-07":"Ahora sí, un giro inesperado.","CG-08":"Si ya te acostumbraste, lo siento: vamos a mover todo.","CG-09":"Muchos géneros, una estación, cero explicaciones.","CG-10":"Cambiamos de carril, pero seguimos en la autopista.","CG-11":"De lo más pesado a lo más suave, o al revés. Tú decides cómo bajarte.","CG-12":"Cambio de escenario. Que cambie la luz también.","CG-13":"Esto no lo vio venir ni el locutor.","CG-14":"Un salto de género con estilo.","CG-15":"Aquí mezclamos lo que no se debería mezclar, y funciona.","CG-16":"Prepárate para el contraste.","HM-01":"Son las seis de la mañana. Esto es Ficti 1.2 FM, y empieza la mañana con buena onda.","HM-02":"Amanece en Ficti 1.2 FM. Café, sol y música suave para arrancar.","HM-03":"Se acabó la madrugada. Bienvenido a la mañana en Ficti 1.2 FM.","HM-04":"Arriba, arriba. Es la hora de la mañana en Ficti 1.2 FM.","HM-05":"Termina el silencio de la noche y empieza lo bueno: la mañana en Ficti 1.2 FM.","HT-01":"Es mediodía. Ficti 1.2 FM te trae la tarde con cumbia, rock y mucha fiesta.","HT-02":"Terminó la mañana y empieza la tarde en Ficti 1.2 FM. Ya puedes bailar.","HT-03":"Doce en punto. Se enciende el sol y la música sube de tono. Esto es Ficti 1.2 FM.","HT-04":"Buenas tardes, gente bonita. Entramos al bloque de la tarde en Ficti 1.2 FM.","HT-05":"Ya es hora de comer y de mover el esqueleto. Tarde en Ficti 1.2 FM.","HN-01":"Son las siete de la noche. Esto es Ficti 1.2 FM, y desde este momento entramos en modo driver.","HN-02":"Se acabó la tarde. Se encienden las luces de neón: noche en Ficti 1.2 FM.","HN-03":"Anocheció. Abróchate el cinturón, que Ficti 1.2 FM acelera.","HN-04":"Es de noche, y aquí la música se maneja rápido. Esto es Ficti 1.2 FM.","HN-05":"Cae el sol, sube el volumen. Bienvenido a la noche en Ficti 1.2 FM.","HD-01":"Es medianoche. Esto es Ficti 1.2 FM, y empieza la madrugada de los desvelados.","HD-02":"Las doce en punto. Baja la ciudad, sube la nostalgia. Madrugada en Ficti 1.2 FM.","HD-03":"Terminó la noche y empieza la madrugada. Aquí seguimos, despiertos, en Ficti 1.2 FM.","HD-04":"Silencio en las calles, ruido en Ficti 1.2 FM. Comienza la madrugada.","HD-05":"Si sigues despierto, esta madrugada es nuestra. Ficti 1.2 FM.","TH-00":"Es medianoche en Ficti 1.2 FM. Dime si no es la hora perfecta para escuchar música.","TH-01":"Es la una de la madrugada. ¿Y tú qué haces despierto? Yo trabajo, tú ya sabrás.","TH-02":"Son las dos de la mañana. A esta hora nacen las mejores decisiones y las peores ideas.","TH-03":"Son las tres de la madrugada. Hora de los fantasmas y de las canciones tristes.","TH-04":"Las cuatro de la mañana. Si sigues aquí, ya eres de la familia.","TH-05":"Son las cinco de la mañana. Los pájaros ya despertaron, y tú todavía no te acuestas.","TH-06":"Son las seis de la mañana. Un saludo a los que madrugan por obligación.","TH-07":"Las siete de la mañana en Ficti 1.2 FM. Café, tráfico y buena música.","TH-08":"Son las ocho de la mañana. Si llegas tarde, ponle una rola para disimular.","TH-09":"Las nueve de la mañana. El día ya empezó, quieras o no.","TH-10":"Son las diez de la mañana. Ya casi es hora del segundo desayuno.","TH-11":"Las once de la mañana. Un poco más y se acaba la mañana.","TH-12":"Doce del día. Mediodía en Ficti 1.2 FM. Hora de comer y de subirle al volumen.","TH-13":"Es la una de la tarde. A esta hora todos tienen hambre y nadie tiene prisa.","TH-14":"Son las dos de la tarde. El sol pega duro, y la música más.","TH-15":"Las tres de la tarde. La hora donde el sueño ataca, pero yo te mantengo despierto.","TH-16":"Son las cuatro de la tarde. Ya casi, ya casi, ya casi.","TH-17":"Las cinco de la tarde. El día se pone dorado y la radio también.","TH-18":"Son las seis de la tarde. Hora de salir, de volver o de quedarse a bailar.","TH-19":"Las siete de la noche. Se encienden las luces y empieza lo mejor del día.","TH-20":"Son las ocho de la noche. Hora de salir, de manejar o de quedarse en casa con buena música.","TH-21":"Las nueve de la noche. Ya cenaste, ya te bañaste, ahora toca escuchar.","TH-22":"Son las diez de la noche. La noche apenas está calentando motores.","TH-23":"Las once de la noche. Una hora más y se acaba el día, pero aquí no.","DIA-1":"Hoy es lunes. Lo sé, a mí también me duele. Pero aquí está la música para ayudarte.","DIA-2":"Es martes. Ni tan temprano ni tan tarde, un día de transición.","DIA-3":"Miércoles, la mitad de la semana. Ya casi, ya casi.","DIA-4":"Jueves. El viernes viene en camino, aguanta un poco más.","DIA-5":"Es viernes. Ficti 1.2 FM le sube el volumen oficialmente.","DIA-6":"Sábado en Ficti 1.2 FM. Hoy no hay reglas, solo buena música.","DIA-7":"Domingo. Hoy se descansa, se come bien y se escucha mejor.","REP-01":"Esta ya la habíamos puesto hace rato, pero es tan buena que se repite.","REP-02":"Sí, ya sonó. No me regañes, el loop también es una forma de amor.","REP-03":"Repetida, pero con cariño.","REP-04":"Dicen que lo bueno, si se repite, es doblemente bueno.","REP-05":"Otra vez esta. ¿Alguien quiere que cambie? Perfecto, no la cambio.","REP-06":"Si ya te la sabes de memoria, cántala conmigo.","REP-07":"Esto es Ficti 1.2 FM. Y sí, estamos en repetición. ¿Y qué?","REP-08":"La radio es circular. Todo vuelve, hasta esta rola.","WEL-01":"Bienvenido de vuelta a Ficti 1.2 FM. Te extrañábamos, o por lo menos yo sí.","WEL-02":"Se prendió la radio. Esto es Ficti 1.2 FM, ya puedes respirar tranquilo.","WEL-03":"Estás en Ficti 1.2 FM. Ponte cómodo, que esto va para largo.","WEL-04":"Hola, hola. Llegaste justo a tiempo. Esto es Ficti 1.2 FM.","WEL-05":"Y de nuevo, aquí estamos. Ficti 1.2 FM, la radio de siempre con voz de ahora.","WEL-06":"Prendiste la radio, qué buena decisión. Esto es Ficti 1.2 FM.","WEL-07":"Ya estás sintonizando Ficti 1.2 FM. No cambies de lugar.","WEL-08":"Qué bueno que volviste. Esto es Ficti 1.2 FM, y hoy hay mucho que escuchar.","BYE-01":"Esto fue Ficti 1.2 FM. Vuelve pronto, que aquí siempre hay música.","BYE-02":"Apagamos micrófonos, pero la música sigue en tu cabeza. Ficti 1.2 FM.","BYE-03":"Hasta aquí llegamos por ahora. Esto fue Ficti 1.2 FM.","BYE-04":"Si te vas, déjame la radio prendida. Ficti 1.2 FM.","BYE-05":"Nos vemos en la próxima frecuencia. Ficti 1.2 FM.","BYE-06":"Descansa, hidrátate y regresa pronto. Aquí te esperamos.","JIN-01":"¡Ficti 1.2 FM!","JIN-02":"Ficti uno punto dos. ¡Ficti, Ficti, Ficti!","JIN-03":"Ficti 1.2 FM. ¡Suena!","JIN-04":"¡Ficti 1.2 FM! Neón y rola.","JIN-05":"Ficti 1.2 FM, ¡la radio!","JIN-06":"Aquí suena Ficti 1.2 FM.","JIN-07":"¡Ficti 1.2 FM! Sin frenos.","JIN-08":"Ficti 1.2 FM. ¡Dale!","PSA-01":"Mensaje de servicio público: si encuentras una canción que te gusta, ponla a todo volumen.","PSA-02":"Recuerda tomar agua. Tu cuerpo es setenta por ciento líquido, y el otro treinta es pura buena rola.","PSA-03":"Un aviso importante: bailar no cuenta como ejercicio, pero se siente como tal.","PSA-04":"Mensaje de la estación: no manejes distraído, ni siquiera por una buena canción.","PSA-05":"Si hoy no has sonreído, te debo una canción. Aquí va.","PSA-06":"Aviso: cantar en la regadera es legal y muy recomendable.","PSA-07":"Recordatorio: descansar también es productivo, y la música ayuda.","PSA-08":"Un consejo del locutor: nunca te quedes con ganas de poner la siguiente canción.","DED-01":"Una dedicatoria para el que se sabe todas las canciones pero no las dice en voz alta.","DED-02":"Esta va dedicada a esa persona que siempre pone la música en el grupo.","DED-03":"Un saludo a la banda que hoy salió del trabajo con cara de zombi. Ya casi, ya casi.","DED-04":"Para los que estudian con audífonos, aquí tienen mi respeto.","DED-05":"Una dedicatoria especial para quien hoy se atrevió a empezar algo nuevo.","DED-06":"Esto va para los que manejan solos y cantan como si tuvieran público.","DED-07":"Un abrazo al que la está pasando mal. Esta estación es tu refugio por unos minutos.","DED-08":"Saludos a todos los vecinos que ya se saben esta rola gracias a mí.","DED-09":"Va dedicada a ti, que me escuchas, aunque nadie más lo sepa.","DED-10":"Un saludo a los que lavan trastes con música. Ustedes sí saben vivir.","HOR-01":"Aries: hoy tu energía te gana. Escucha algo pesado y desahógate.","HOR-02":"Tauro: hoy toca comer rico y escuchar algo suave.","HOR-03":"Géminis: tienes tantas ideas que no sabes con cuál quedarte. Ponle música a todas.","HOR-04":"Cáncer: la nostalgia te pega hoy. Deja que suene y no la combatas.","HOR-05":"Leo: hoy brillas, solo falta que alguien te lo diga. Yo te lo digo.","HOR-06":"Virgo: suelta el control por un momento y baila.","HOR-07":"Libra: no lo pienses tanto, la canción correcta ya está sonando.","HOR-08":"Escorpio: hoy se nota tu misterio. Un rock oscuro te viene perfecto.","HOR-09":"Sagitario: te vas a aventurar a algo nuevo. Empieza por una canción que no conozcas.","HOR-10":"Capricornio: trabajaste mucho. Hoy mereces una canción solo para ti.","HOR-11":"Acuario: tu cabeza anda en otro planeta. Aterriza con un buen ritmo.","HOR-12":"Piscis: hoy sientes todo el doble. Escucha algo bonito y llora si hace falta.","TRA-01":"Reporte vial: tráfico lento en todas las direcciones, pero con buena música.","TRA-02":"Aviso de la central: hay un embotellamiento de buenas canciones. Paciencia.","TRA-03":"Clima emocional: hoy hay ráfagas de nostalgia y lluvias de buen ánimo.","TRA-04":"Reporte desde la cabina: el locutor sigue vivo, y la radio también.","TRA-05":"Alerta: alguien dejó el volumen muy alto. Gracias, no lo bajes.","TRA-06":"Tráfico ligero en la autopista de la música. Avanza sin miedo.","TRA-07":"Última hora: se reporta un alto nivel de buena vibra en toda la frecuencia.","TRA-08":"Noticia de último momento: la siguiente canción es mejor que la anterior. Fuente: yo.","AN-01":"Pizzería La Cuarta Rebanada: porque tres nunca son suficientes.","AN-02":"Lavandería El Calcetín Perdido: encontramos lo que nadie buscaba.","AN-03":"Jabón Espuma Eterna: tan espumoso que necesitarás dos toallas.","AN-04":"Banco del Ahorro Inesperado: guarda tu dinero donde nadie lo encuentre, ni tú.","AN-05":"Escuela de manejo Frena Despacio: aprende a manejar y a rezar al mismo tiempo.","AN-06":"Refresco Burbujita Extrema: ahora con el doble de burbujas y la mitad de refresco.","AN-07":"Veterinaria Pelusa y Compañía: porque tu mascota también merece cita.","AN-08":"Cine Estrella Rota: películas de ayer con palomitas de hoy.","AN-09":"Gasolinera La Última Gota: llena el tanque o llénate de esperanza.","AN-10":"Mudanzas Todo Se Quiebra: llevamos tus cosas, o lo que queda de ellas.","AN-11":"Hotel Descanso Relativo: duerme poco y paga mucho.","AN-12":"Se acabó el anuncio. Si quieres comprar algo, mejor no lo hagas. Sigamos con la música.","ID-01":"Ficti 1.2 FM. La única estación donde el locutor sabe más que el algoritmo.","ID-02":"Estás en Ficti 1.2 FM, la radio que no te pide permiso para ponerte buena música.","ID-03":"Ficti 1.2 FM. Sin anuncios... bueno, solo los que yo invento.","ID-04":"Aquí Ficti 1.2 FM, donde cada canción es un buen recuerdo, o una mala decisión. Tú decides.","ID-05":"Ficti 1.2 FM, transmitiendo desde algún lugar entre tu cuarto y la gloria.","ID-06":"No cambies de estación, que tus oídos ya hicieron su elección.","ID-07":"Ficti 1.2 FM. Tu estación, tus rolas, mi voz. Qué combinación.","ID-08":"Cuando la vida se pone rara, Ficti 1.2 FM le sube el volumen.","ID-09":"Ficti 1.2 FM, la radio que te conoce mejor que tu ex.","ID-10":"Si estás escuchando esto, ya eres parte de la familia Ficti. No hay vuelta atrás.","ID-11":"Ficti 1.2 FM. Buenas vibras garantizadas. Buenas decisiones, no tanto.","ID-12":"Y recuerda: aquí nadie te juzga por la canción que repetiste ocho veces.","MA-01":"Buenos días, ciudad. Si ya estás despierto, felicidades. Si no, yo te despierto.","MA-02":"Mañanas en Ficti 1.2 FM: café en una mano, música en la otra.","MA-03":"Arriba, arriba, que el día no se vive solo. Yo te acompaño.","MA-04":"La mañana está fresquecita, y la música, mejor.","MA-05":"Si hoy te levantaste con el pie izquierdo, aquí hay una rola para corregirlo.","MA-06":"Buen día. Hoy todo va a salir bien, o por lo menos va a sonar bien.","MA-07":"Despierta con calma, que el mundo todavía está cargando.","MA-08":"Mañanas Ficti: una dosis de buena onda sin receta médica.","MA-09":"Un saludo a los que ya van tarde. No se estresen, la radio los espera.","MA-10":"El sol ya salió y nosotros también. Vamos con la siguiente.","MA-11":"Desayuno, música y cero prisa. Así se empieza un buen día.","MA-12":"Que nadie te quite la sonrisa antes del mediodía.","TA-01":"Buenas tardes, gente bonita. Aquí empieza lo bueno.","TA-02":"Ya comiste, ya te dio sueño, y yo te voy a mantener despierto.","TA-03":"Súbele, que la tarde es para bailar, aunque sea sentado.","TA-04":"Esto es para los que trabajan de lunes a viernes y viven para el fin de semana.","TA-05":"Calor, rola y buena compañía. ¿Qué más se le puede pedir a la vida?","TA-06":"Aquí, en la tarde de Ficti 1.2 FM, se baila, se canta y se perdona todo.","TA-07":"Si no puedes bailar, aunque sea mueve el pie. Eso también cuenta.","TA-08":"Tarde de rola sabrosa y cero responsabilidades. Así debería ser siempre.","TA-09":"Un saludo a todos los que van en el camión con los audífonos puestos.","TA-10":"La tarde apenas está calentando motores. Agárrate.","TA-11":"Pásame esa rola que va tan bien con el solecito.","TA-12":"Que se detenga el mundo, que ahorita estamos en lo mejor de la tarde.","NO-01":"Buenas noches, ciudad. Se prendieron las luces y se apagaron las preocupaciones.","NO-02":"La noche es joven, y tú también, aunque mañana tengas que madrugar.","NO-03":"Ya es de noche en Ficti 1.2 FM. Aquí se maneja rápido y se escucha fuerte.","NO-04":"Súbele al volumen, cierra la puerta y que se enteren los vecinos.","NO-05":"A esta hora todo suena mejor. Es ciencia. Bueno, no, pero casi.","NO-06":"Noche de velocidad, adrenalina y música sin freno.","NO-07":"Si estás despierto a esta hora, ya eres de los nuestros.","NO-08":"Prende las luces del tablero, que esto apenas empieza.","NO-09":"La ciudad duerme, pero Ficti 1.2 FM no sabe qué es eso.","NO-10":"Un saludo a los que van manejando de noche. Con cuidado, eh.","NO-11":"Esta es la hora en que las canciones pegan diferente.","NO-12":"Noche de rolas pesadas. Si mañana te duele el cuello, fue por una buena causa.","MD-01":"Son las tantas de la madrugada y tú sigues aquí. Eso se llama lealtad.","MD-02":"Madrugada en Ficti 1.2 FM: aquí los pensamientos suenan más fuerte que la música.","MD-03":"Ya es muy tarde, o muy temprano. Quién sabe. Lo importante es la rola.","MD-04":"Un saludo a los que no pueden dormir. Aquí tienen compañía.","MD-05":"A esta hora uno se pone filosófico. Que suene algo a la altura.","MD-06":"La madrugada es perfecta para recordar cosas que mejor no se recuerdan.","MD-07":"Bajo el volumen, pero no la intensidad.","MD-08":"Si estás despierto pensando en alguien, esta canción va para ti. Y para mí también.","MD-09":"Ficti 1.2 FM, la radio de los desvelados.","MD-10":"Todo se siente más profundo después de la medianoche. Tranquilo, así es.","MD-11":"La luna de testigo y yo de locutor. Vamos con otra.","MD-12":"Duérmete pronto, pero primero escucha esta.","CO-01":"Pausa comercial. ¿Cansado de tener la cartera llena? Compra en Gastaloto, la tienda donde tu dinero desaparece con estilo.","CO-02":"Tacos El Insomnio: abiertos cuando todos los demás ya cerraron, y con una salsa que te deja ver el futuro.","CO-03":"Aceite Brillante, el aceite que le da brillo a tus frituras y a tus problemas existenciales.","CO-04":"¿Tu carro hace ruidos raros? No es el motor, es el karma. Talleres Don Chema: lo arreglamos o lo empeoramos.","CO-05":"Seguros Mañana Veremos: porque lo que pasa, pasa. Pregunta por nuestro plan Ay Dios Mío.","CO-06":"Agua Mineral Cristalina Plus: ahora con dos por ciento más de agua.","CO-07":"Gimnasio Mañana Empiezo. Ya van catorce años sin que vengas, y seguimos cobrando.","CO-08":"Perfume Eau de Tianguis: aroma a elote con un toque de aventura.","CO-09":"Universidad Ya Casi: estudia sin estudiar y gradúate sin graduarte.","CO-10":"Colchones El Sueño Eterno: duerme como nunca, aunque no tengas trabajo.","CO-11":"Se acabó el comercial. Volvemos con lo importante.","NT-01":"Última hora: un vecino puso la música tan fuerte que los perros pidieron subirle también.","NT-02":"Clima de hoy: cincuenta por ciento de probabilidad de lluvia y cien por ciento de probabilidad de que no traigas paraguas.","NT-03":"Se reporta tráfico pesado en todas las avenidas. Nada nuevo bajo el sol.","NT-04":"Un estudio científico revela que escuchar buena música mejora el humor. El estudio lo hice yo, pero igual cuenta.","NT-05":"Atención: se busca el control remoto que se perdió en el sillón en algún momento del año pasado.","NT-06":"Reportan que alguien dijo que empezaría la dieta el lunes. Todavía no lo confirmamos.","NT-07":"El horóscopo de hoy dice que escucharás una canción que te hará acordar de alguien. Qué sorpresa, ¿no?","NT-08":"Dedicatoria: para ese que le canta a todo pulmón en la regadera, este es tu momento.","NT-09":"Un saludo a quien está escuchando esto a escondidas en el trabajo. Yo no te vi.","NT-10":"Nuestro equipo de investigación descubrió que la mejor rola es la que está sonando ahorita. Increíble, ¿verdad?","CF-01":"Y ahora, directo desde el rock mexicano de verdad: Caifanes.","CF-02":"Prepara el corazón, que viene una de Caifanes.","CF-03":"Caifanes: cuando el rock en español tenía misterio, ritmo y mucha sombra.","CF-04":"Esto es historia, banda. Escucha con respeto: Caifanes.","CF-05":"Eso fue Caifanes. Todavía se me enchina la piel.","CF-06":"Hay bandas que suenan, y hay bandas que se quedan. Eso fue Caifanes.","CF-07":"Una más de Caifanes, porque nunca son suficientes.","CF-08":"Caifanes en Ficti 1.2 FM. Sin comentarios, nomás escucha.","ZO-01":"Y ahora, Zoé. Cierra los ojos y deja que la música haga su trabajo.","ZO-02":"Viene Zoé, y con ellos esa sensación de que todo es más grande de lo que parece.","ZO-03":"Zoé, la banda que convierte cualquier tarde normal en una película.","ZO-04":"Súbele, que esto es Zoé y se escucha mejor así.","ZO-05":"Eso fue Zoé. ¿Alguien más sintió que se le movió algo por dentro?","ZO-06":"Zoé nunca falla. Y si falla, igual suena bonito.","ZO-07":"Otra de Zoé, porque con una nunca basta.","ZO-08":"Aquí en Ficti 1.2 FM, Zoé siempre tiene su lugar. Y se lo ganó.","EB-01":"Abróchate el cinturón: viene eurobeat directo del monte Akina.","EB-02":"Eurobeat a toda velocidad. Si sientes ganas de derrapar, es normal.","EB-03":"Esto va a ciento cuarenta por hora y sin frenos. Eurobeat en Ficti 1.2 FM.","EB-04":"Vienen curvas cerradas y volumen al máximo. Esto es Initial D.","EB-05":"Eso fue eurobeat puro. Si no moviste el pie, revísate el pulso.","EB-06":"Déjame adivinar: ahorita estás imaginando un carro blanco bajando la montaña. Normal.","EB-07":"Más rápido, más fuerte, más eurobeat. Así se vive en Ficti 1.2 FM.","EB-08":"Si esto no te da ganas de acelerar, no sé qué lo hará.","DM-01":"Prepárate para la batalla, cazador de demonios: viene Devil May Cry.","DM-02":"Estilo, actitud y espadas. Esto es música de Devil May Cry.","DM-03":"Ahora suena el soundtrack de Devil May Cry. Saca tu mejor pose.","DM-04":"Si escuchas esto, ya estás peleando contra un jefe final, aunque estés en tu cuarto.","DM-05":"Eso fue Devil May Cry. Ni los demonios se atrevieron a bajarle el volumen.","DM-06":"Ritmo pesado y mucha actitud. Así se escucha un buen combate.","DM-07":"Una más de Devil May Cry, porque la pelea no termina.","DM-08":"Aquí en Ficti 1.2 FM también tenemos jefes finales. Y suenan así.","CU-01":"Ahora sí, a mover el esqueleto: viene cumbia.","CU-02":"Los Ángeles Azules en Ficti 1.2 FM. Ya sabes lo que sigue: bailar aunque no sepas.","CU-03":"Cuando suena una cumbia, hasta el más serio se sacude un poquito.","CU-04":"Esto es música para la fiesta, para el coche y para el corazón roto.","CU-05":"Eso fue una buena. Si no bailaste, al menos aplaudiste, ¿verdad?","CU-06":"Cumbia, banda, regional: aquí en Ficti 1.2 FM caben todos.","CU-07":"Un saludo a todos los que están en la fiesta del pueblo, aunque sea en su imaginación.","CU-08":"Que siga la fiesta, que no pare la música, que se enteren hasta en el otro barrio.","PM-01":"Y ahora, una voz que te abraza: música bonita en Ficti 1.2 FM.","PM-02":"Viene algo suave, para escuchar con calma y recordar cosas.","PM-03":"Mon Laferte, Carla Morrison, Natalia Lafourcade, Julieta Venegas: cuatro voces que valen oro, y aquí las tenemos.","PM-04":"Esto es para los que sienten bonito y no lo dicen.","PM-05":"Eso estuvo precioso. Voy a necesitar un momento.","PM-06":"Hay canciones que consuelan. Esta es una de ellas.","PM-07":"Un poquito de Esteman, un poquito de Caloncho, y el día se arregla solo.","PM-08":"Si hoy toca sentir, que sea con buena música.","RE-01":"Rock en español, porque algunas cosas solo se dicen con guitarra.","RE-02":"Jaguares, Fobia, Enjambre, Bunbury: aquí el rock se escucha con el corazón.","RE-03":"Viene una de esas que se cantan a gritos, aunque no te sepas la letra completa.","RE-04":"Esto es rock del bueno. Sin trucos, sin filtros.","RE-05":"Eso fue rock en español. Si se te enchinó la piel, es normal.","RE-06":"Guitarras arriba, corazón abajo. Así suena Ficti 1.2 FM.","RE-07":"Para los que crecieron con estas rolas y todavía se las saben completas.","RE-08":"Otra de rock y seguimos. Que nadie se mueva.","EL-01":"Apaga las luces y sube los bajos: viene electrónica pesada.","EL-02":"Noisia, Combichrist y compañía. Si tiembla el piso, es normal.","EL-03":"Esto no es música, es una máquina de hacer ruido bonito.","EL-04":"Cierra las ventanas, que los vecinos todavía no están listos para esto.","EL-05":"Eso fue un golpe directo al pecho. Y todavía quedan más.","EL-06":"Los robots también tienen corazón, y suena así.","EL-07":"Bajos que se sienten hasta en los dientes. Así se hace.","EL-08":"Modo máquina activado. Que nadie me hable en los próximos tres minutos.","CP-01":"Ahora, una de esas rolas que te transportan a un verano que nunca viviste.","CP-02":"Funk japonés en Ficti 1.2 FM. Ponte tus lentes oscuros y deja que fluya.","CP-03":"Esto suena a atardecer en la playa, en un mundo donde todo es de color rosa.","CP-04":"Ritmo, bajo y mucho groove. Eso es lo que necesitas.","CP-05":"Eso estuvo suave, elegante y con estilo. Así se hace.","CP-06":"Masayoshi Takanaka, Toshiki Kadomatsu, Anri: música para manejar a medianoche con las ventanas abajo.","CP-07":"Si esta rola no te mueve el cuello, no te mueve nada.","CP-08":"Una más de esas que se sienten como un recuerdo que no es tuyo.","NU-01":"Esta es la hora del reggaetón en Ficti 1.2 FM. Todos a la pista.","NU-02":"Perreo nocturno en tu radio favorita. Sin juicios.","NU-03":"Si estás escuchando esto, probablemente ya estás bailando. Y si no, te estoy viendo.","NU-04":"Noche, ritmo y bajos que se sienten en el pecho.","NU-05":"Se apagaron las luces y se prendió el ritmo.","NU-06":"Hoy la noche es de los que no se quedan sentados.","NU-07":"Que se enteren en la colonia de que hay fiesta en Ficti 1.2 FM.","NU-08":"Ritmos calientes para una noche que apenas empieza.","NU-09":"Un saludo a todos los que van en el carro con el volumen a todo lo que da.","NU-10":"Esta es la banda sonora de las malas decisiones bien acompañadas.","BB-G01":"Y ahora, Bad Bunny. Súbele, que esto es del Conejo.","BB-G02":"Bad Bunny en Ficti 1.2 FM. Preparen los hombros, que se mueven solos.","BB-G03":"El Conejo Malo está en la casa. Y en tu bocina.","BB-G04":"Esto es Bad Bunny. No hace falta decir más.","BB-G05":"Si esta canción te hace mover algo, no te preocupes, es normal.","BB-G06":"Eso fue Bad Bunny. Y todavía hay más.","BB-G07":"Otra de Bad Bunny, porque con una no alcanza.","BB-G08":"Bad Bunny a esta hora suena distinto. Más cerca, más fuerte.","BB-G09":"Si tu vecino se queja, dile que es cultura.","BB-G10":"Reggaetón, trap y mucha actitud. Así se vive la noche en Ficti 1.2 FM.","BB-G11":"Bad Bunny y compañía, directo para tu pista de baile.","BB-G12":"Un saludo a los que no saben bailar pero igual lo intentan. Los respeto.","BB-G13":"Eso se llama ritmo, señores. Con permiso.","BB-G14":"Qué noche tan buena para una de Bad Bunny.","BB-G15":"Esto no es una canción, es un estado de ánimo.","BB-G16":"Seguimos con más Bad Bunny, que la noche no termina.","BB-01A":"Una Vez, con Mora y Bad Bunny. Aquí empieza la noche de verdad.","BB-01B":"Eso fue Una Vez. Y las veces que quieras, aquí se repite.","BB-01C":"A veces una vez es suficiente. A veces no. Esta sí merece repetirse.","BB-02A":"Viene Bichiyal. Cierra la puerta, que esto se pone intenso.","BB-02B":"Eso fue Bichiyal. Dime si no se te movió el cuello.","BB-02C":"La palabra suena rara, pero el ritmo no deja dudas.","BB-03A":"Callaita. Ya sabes cómo va esto: volumen alto y mente en blanco.","BB-03B":"Eso fue Callaita. Se me quedó pegada, y a ti también, seguro.","BB-03C":"Hay canciones que se quedan en la cabeza sin pedir permiso. Callaita es una.","BB-04A":"Viene Como Antes. Para los que extrañan cosas que ni recuerdan bien.","BB-04B":"Eso fue Como Antes. Nada es igual, pero esta sigue sonando bien.","BB-04C":"Dicen que antes todo era mejor. Yo digo que esta rola no tiene fecha de caducidad.","BB-05A":"Después de la Playa: arena en los pies y música en el alma.","BB-05B":"Eso fue Después de la Playa. Si todavía traes arena en el carro, es normal.","BB-05C":"El atardecer pide una canción así, y yo se la doy.","BB-06A":"Dos Mil 16. Prepárate para viajar en el tiempo.","BB-06B":"Eso fue Dos Mil 16. ¿Dónde andabas tú ese año? No me cuentes, que me pongo nostálgico.","BB-06C":"Hay años que se quedan guardados en una canción. Este es uno de ellos.","BB-07A":"Efecto. Esta tiene un poder que no se explica, solo se siente.","BB-07B":"Eso fue Efecto. Si sigues sintiéndolo, es normal.","BB-07C":"Un buen efecto especial no necesita pantalla, solo buenos bajos.","BB-08A":"Y ahora, El Apagón. Que no se vaya la luz justo ahora.","BB-08B":"Eso fue El Apagón. Y la luz sigue prendida, qué milagro.","BB-08C":"Cuando se va la luz, lo primero que se prende es la música.","BB-09A":"Enséñame a Bailar. Hoy no hay pretextos: todos a la pista.","BB-09B":"Eso fue Enséñame a Bailar. Si no aprendiste, no pasa nada, mañana hay otra clase.","BB-09C":"Yo no sé bailar, pero con esta rola hasta las sillas se animan.","BB-10A":"Está Cabrón Ser Yo. Un título que ya lo dice todo.","BB-10B":"Eso fue Está Cabrón Ser Yo. Y también está cabrón ser el locutor de esta estación.","BB-10C":"Hay días en que ser uno mismo es todo un trabajo. Esta canción lo entiende.","BB-11A":"Hablamos Mañana. Hoy no, que hoy toca música.","BB-11B":"Eso fue Hablamos Mañana. Y mañana seguimos en Ficti 1.2 FM.","BB-11C":"Qué buen plan: dejar para mañana lo que hoy se puede bailar.","BB-12A":"Haciendo Que Me Amas. Se vale soñar, pero con buena música.","BB-12B":"Eso fue Haciendo Que Me Amas. Qué bien actúa la música, ¿no?","BB-12C":"Aquí en Ficti 1.2 FM nadie finge: si te gusta la rola, se nota.","BB-13A":"Ignorantes. Si no la conocías, hoy te toca aprender.","BB-13B":"Eso fue Ignorantes. Ya nadie tiene pretexto para ignorarla.","BB-13C":"El único ignorante aquí es el que no le sube el volumen.","BB-14A":"Y ahora, La Canción, con J Balvin y Bad Bunny. Dos nombres, una sola rola.","BB-14B":"Eso fue La Canción. Una canción que se llama La Canción: más directo, imposible.","BB-14C":"A veces el título es lo de menos y la música lo es todo.","BB-15A":"Un Peso, con J Balvin, Bad Bunny y Marciano Cantero. Un trío bien armado.","BB-15B":"Eso fue Un Peso. Y no costó ni un peso escucharla aquí en Ficti 1.2 FM.","BB-15C":"Con un peso no alcanza para mucho, pero con esta rola se llena la noche.","BB-16A":"La Corriente. Déjate llevar, que aquí no hay que nadar contra nada.","BB-16B":"Eso fue La Corriente. ¿Sigues a flote?","BB-16C":"Hay que saber cuándo nadar y cuándo dejarse llevar. Hoy toca lo segundo.","BB-17A":"La Difícil. Cuidado, que esta no se deja.","BB-17B":"Eso fue La Difícil. Y todavía no hemos terminado.","BB-17C":"Las cosas difíciles son las mejores. Y esta canción lo demuestra.","BB-18A":"La Santa. Persígnate, que viene fuerte.","BB-18B":"Eso fue La Santa. Que se pase la santa noche entre rolas.","BB-18C":"Muy santa, muy santa, pero a esta hora nadie se acuesta temprano.","BB-19A":"Entramos a La Zona. Aquí no se pide permiso.","BB-19B":"Eso fue La Zona. Todavía no salgas.","BB-19C":"A veces hay que entrar a una zona nueva y con buen volumen.","BB-20A":"Me Fui de Vacaciones. Ya, apaga el teléfono.","BB-20B":"Eso fue Me Fui de Vacaciones. Mañana toca regresar... pero ni modo.","BB-20C":"Una canción así es la excusa perfecta para tomarse vacaciones mentales.","BB-21A":"Me Porto Bonito. Que conste que hoy no hay promesas.","BB-21B":"Eso fue Me Porto Bonito. Y yo, ¿me porté bien con la selección musical?","BB-21C":"Portarse bien es aburrido. Pero portarse bonito, eso sí vale la pena.","BB-22A":"Moscow Mule. Pide la tuya, pero sin alcohol si vas a manejar.","BB-22B":"Eso fue Moscow Mule. Con hielo y cero responsabilidades.","BB-22C":"Un vaso en una mano y buena música en la otra: esa es la noche perfecta.","BB-23A":"Neverita. Algo refrescante para esta noche calurosa.","BB-23B":"Eso fue Neverita. Bien fría, como debe ser.","BB-23C":"En una noche de calor, hasta el refri baila.","BB-24A":"Ojitos Lindos. Cuidado con las miradas, que matan.","BB-24B":"Eso fue Ojitos Lindos. Y no, no me refería a ti. O sí.","BB-24C":"Hay miradas que dicen más que mil canciones. Pero una buena canción también ayuda.","BB-25A":"Otra Noche en Miami. Sube las ventanas del carro y sube el volumen.","BB-25B":"Eso fue Otra Noche en Miami. Yo sigo aquí, pero la mente ya se fue.","BB-25C":"No hace falta estar en Miami para sentir esa noche. Basta con darle play.","BB-26A":"Otro Atardecer. Mira al cielo mientras suena.","BB-26B":"Eso fue Otro Atardecer. Mañana habrá otro, pero este ya se fue.","BB-26C":"Cada atardecer es distinto, y cada canción también.","BB-27A":"Viene P FKN R. Esa va con todo.","BB-27B":"Eso fue P FKN R. Y sí, ya sé cómo se pronuncia, no me preguntes.","BB-27C":"Un título que se lee raro y se escucha clarísimo.","BB-28A":"Party. Eso mero: que empiece la fiesta.","BB-28B":"Eso fue Party. Y la fiesta sigue aquí en Ficti 1.2 FM.","BB-28C":"Una fiesta no es fiesta sin una buena canción. Esta lo es.","BB-29A":"Pero Ya No. Hoy decidimos soltar y bailar.","BB-29B":"Eso fue Pero Ya No. Y esta vez va en serio.","BB-29C":"Siempre hay una canción para decir ya no. Y siempre hay otra para decir bueno, una vez más.","BB-30A":"Puesto Pa Guerrial. Aquí se viene a todo.","BB-30B":"Eso fue Puesto Pa Guerrial. Estamos listos para lo que sigue.","BB-30C":"Estar listo para la fiesta es un estado mental. Y tú ya lo tienes.","BB-31A":"Qué Malo. Pero qué bueno que suena.","BB-31B":"Eso fue Qué Malo. Qué ironía: esa canción es buenísima.","BB-31C":"Qué malo que se acabó la canción. Qué bueno que viene otra.","BB-32A":"RLNDT. Un título misterioso para una canción que no lo es.","BB-32B":"Eso fue RLNDT. Si alguien sabe qué significa, que me escriba. Bueno, mejor no.","BB-32C":"Algunos títulos son un acertijo. Lo importante es que el ritmo no lo es.","BB-33A":"Safaera. Prepárate para un viaje con varias paradas en una sola canción.","BB-33B":"Eso fue Safaera. Ya puedes respirar.","BB-33C":"Hay canciones largas que te cambian el ánimo tres veces. Esta es una.","BB-34A":"Si Veo a Tu Mamá. Qué incómodo, pero qué bien suena.","BB-34B":"Eso fue Si Veo a Tu Mamá. Prometo portarme bien, por lo menos hasta la siguiente canción.","BB-34C":"Un saludo a todas las mamás. Ellas saben más de lo que dicen.","BB-35A":"Soliá. Una de esas que traen recuerdos.","BB-35B":"Eso fue Soliá. Lo que solía ser ya no es, pero la rola sigue.","BB-35C":"Todo cambia, menos las canciones que te marcaron.","BB-36A":"Mojabi Ghost, con Tainy y Bad Bunny. Cierra los ojos y flota.","BB-36B":"Eso fue Mojabi Ghost. Si sentiste que flotabas, es normal.","BB-36C":"A esta hora de la noche hasta los fantasmas ponen música.","BB-37A":"Lo Siento BB, con Tainy, Bad Bunny y Julieta Venegas. Qué combinación.","BB-37B":"Eso fue Lo Siento BB. Julieta Venegas también anda por aquí, qué lujo.","BB-37C":"Pedir perdón con una canción es más fácil. Y más bonito.","BB-38A":"Tarot. Veamos qué te depara la noche.","BB-38B":"Eso fue Tarot. La carta que te salió: seguir escuchando.","BB-38C":"Las cartas no mienten: hoy toca escuchar buena música.","BB-39A":"Te Deseo Lo Mejor. Y sí, hay video con Los Simpson, no es broma.","BB-39B":"Eso fue Te Deseo Lo Mejor. Y yo también te deseo lo mejor, desde aquí.","BB-39C":"Hay canciones tan buenas que hasta Springfield las aprueba.","BB-40A":"Tití Me Preguntó. Ya saben cómo va esto.","BB-40B":"Eso fue Tití Me Preguntó. Y yo no sé qué responder, pero la rola sigue.","BB-40C":"Esta es de esas canciones que todos se saben, aunque digan que no.","BB-41A":"Un Coco. Algo fresco para la noche.","BB-41B":"Eso fue Un Coco. Con pajita y todo.","BB-41C":"A veces lo único que se necesita es un coco, buena música y cero preocupaciones.","BB-42A":"Un Ratito. Solo un ratito, no más.","BB-42B":"Eso fue Un Ratito. Pero me quedé con ganas de más.","BB-42C":"Un ratito de buena música cambia todo el día.","BB-43A":"Un Verano Sin Ti. Prepara el corazón.","BB-43B":"Eso fue Un Verano Sin Ti. Si te dio nostalgia, es normal.","BB-43C":"Un verano sin alguien se siente raro. Un verano con buena música, no tanto.","BB-44A":"Vete. Pero no te vayas de la estación.","BB-44B":"Eso fue Vete. Qué mala educación la mía, ni me despedí.","BB-44C":"Cuando alguien dice vete, uno pone música. Es la regla.","BB-45A":"Yo No Soy Celoso. Se nota que sí, pero bueno.","BB-45B":"Eso fue Yo No Soy Celoso. Tranquilo, nadie te cree.","BB-45C":"Los celos son feos, pero cantar sobre ellos es otra cosa.","BB-46A":"Yo Perreo Sola. Que nadie se meta.","BB-46B":"Eso fue Yo Perreo Sola. Y qué bien lo hizo.","BB-46C":"Hay pistas de baile donde uno solo se basta. Esta es una."},BBN=[["Bad Bunny y Mora","Una Vez"],["Bad Bunny","Bichiyal"],["Bad Bunny","Callaita"],["Bad Bunny","Como Antes"],["Bad Bunny","Después de la Playa"],["Bad Bunny","Dos Mil 16"],["Bad Bunny","Efecto"],["Bad Bunny","El Apagón"],["Bad Bunny","Enséñame a Bailar"],["Bad Bunny","Está Cabrón Ser Yo"],["Bad Bunny","Hablamos Mañana"],["Bad Bunny","Haciendo Que Me Amas"],["Bad Bunny","Ignorantes"],["J Balvin y Bad Bunny","La Canción"],["J Balvin y Bad Bunny","Un Peso"],["Bad Bunny","La Corriente"],["Bad Bunny","La Difícil"],["Bad Bunny","La Santa"],["Bad Bunny","La Zona"],["Bad Bunny","Me Fui de Vacaciones"],["Bad Bunny","Me Porto Bonito"],["Bad Bunny","Moscow Mule"],["Bad Bunny","Neverita"],["Bad Bunny","Ojitos Lindos"],["Bad Bunny","Otra Noche en Miami"],["Bad Bunny","Otro Atardecer"],["Bad Bunny","P FKN R"],["Bad Bunny","Party"],["Bad Bunny","Pero Ya No"],["Bad Bunny","Puesto Pa' Guerrial"],["Bad Bunny","Qué Malo"],["Bad Bunny","RLNDT"],["Bad Bunny","Safaera"],["Bad Bunny","Si Veo a Tu Mamá"],["Bad Bunny","Soliá"],["Tainy y Bad Bunny","Mojabi Ghost"],["Tainy, Bad Bunny y Julieta Venegas","Lo Siento BB"],["Bad Bunny","Tarot"],["Bad Bunny y Los Simpson","Te Deseo Lo Mejor"],["Bad Bunny","Tití Me Preguntó"],["Bad Bunny","Un Coco"],["Bad Bunny","Un Ratito"],["Bad Bunny","Un Verano Sin Ti"],["Bad Bunny","Vete"],["Bad Bunny","Yo No Soy Celoso"],["Bad Bunny","Yo Perreo Sola"]];
+const GENT=['una joya de esta estación','una rareza de la casa','otra sorpresa de Ficti uno punto dos'];
+const JPX=/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/;
+const cleanT=s=>(s||'').replace(/\((?:MP3|M4A)_\d+K\)(_\d+)?/gi,'').replace(/\s*[\(\[]\s*(?:official|oficial|video|audio|videoclip|lyric|letra|hq|high quality|full audio|videolyric|en vivo|live|album version|radio edit|extended|remaster|prod)[^\)\]]*[\)\]]/gi,'').replace(/\s*-\s*(?:video lyric|official video|video oficial|lyric video|letra|audio|full audio|videolyric).*$/i,'').replace(/\s*\|.*$/,'').replace(/([A-Za-z])_(?=(?:s|t|m|d|ll|re|ve)\b)/g,"$1'").replace(/_\s+/g,', ').replace(/\s+_\s*/g,' ').replace(/_/g,' ').replace(/\s+/g,' ').trim();
+const okS=s=>s&&!JPX.test(s)&&/[a-záéíóúñ]/i.test(s)&&s.length<=60;
+function spk(t){
+  if(t._sp)return t._sp;
+  const bi=bbIdx(t);
+  if(bi)return t._sp={t:BBN[bi-1][1],a:BBN[bi-1][0]};
+  const p=cleanT(t.name||t.title).split(' - '),two=p.length>1&&p[0].length<=45&&p[1].trim();
+  const ti=(two?p.slice(1).join(' - '):p.join(' - ')).replace(/\s*[\(\[].*$/,'').trim(),ar=two?p[0].replace(/\s*[\(\[].*$/,'').trim():'';
+  return t._sp={t:okS(ti)?ti:'',a:okS(ar)?ar:''};
+}
+/* con la pantalla apagada solo se usan audios grabados: la voz del navegador no puede hablar */
+const has=c=>VOX[c]||(!document.hidden&&TXT[c]);
+function pk(a){
+  a=a.filter(has);if(!a.length)return null;
+  const b=a.filter(c=>!recent.includes(c)),p=b.length?b:a,c=p[Math.floor(Math.random()*p.length)];
+  recent.push(c);if(recent.length>20)recent.shift();return c;
+}
+function ttl(t){if(!t||!t.name)return null;const c=sc(t)[0];if(c&&VOX[c])return c;if(document.hidden)return null;return{s:spk(t).t||pick(GENT)}}
+function art(t){if(!t||!t.name)return null;const c=sc(t)[1];if(c&&VOX[c])return c;if(document.hidden)return null;const s=spk(t).a;return s?{s}:null}
+function voxPick(kind,t){
+  if(!t)return null;
+  const bi=bbIdx(t),p2=P2(bi),g=grp(t),b=curBlock(),P=[];
+  if(bi){P.push(kind==='intro'?['BB-'+p2+'A','BB-'+p2+'C']:['BB-'+p2+'B']);P.push(cd('BB-G',16,''))}
+  if(g)P.push(cd(g,8));
+  if(BP[b])P.push(cd(BP[b],12));
+  if(bi&&b==='noche')P.push(cd('NU',10));
+  const ok=P.map(x=>x.filter(has)).filter(x=>x.length);
+  if(!ok.length)return null;
+  const pl=ok.find(()=>Math.random()<.6)||ok[ok.length-1];
+  return pl[Math.floor(Math.random()*pl.length)];
+}
+function composePre(prev,nxt,first){
+  const s=[],now=new Date(),bl=curBlock()==='todo'?hourBlock():curBlock(),HB={manana:'HM',tarde:'HT',noche:'HN',madrugada:'HD'};
+  if(first){ad(s,pk(cd('WEL',8)));if(Math.random()<.5)ad(s,pk([...cd('IDF',24),...cd('JIN',8)]))}
+  if(lastSB&&bl!==lastSB)ad(s,pk(cd(HB[bl],5)));
+  lastSB=bl;
+  if(!first){
+    const ch=fam(prev)!==fam(nxt),x=Math.random();
+    if(Math.random()<.6&&prev){
+      const o=pk(cd('OUT',16)),tt=ttl(prev);
+      if(o&&tt){s.push(o,tt);const a=art(prev);if(a&&Math.random()<.35){const f=pk(cd('ART',12));if(f)s.push(f,a)}}
+    }
+    if(ch&&Math.random()<.5)ad(s,pk(cd('CG',16)));
+    else if(x<.12)ad(s,pk([...cd('IDF',24),...cd('JIN',8)]));
+    else if(x<.2)ad(s,pk(['TH-'+P2(now.getHours())]));
+    else if(x<.24)ad(s,pk(['DIA-'+(now.getDay()||7)]));
+    else if(x<.4)ad(s,pk([...cd('PSA',8),...cd('DED',10),...cd('HOR',12),...cd('TRA',8),...cd('AN',12),...cd('CO',11),...cd('NT',10),...cd('ID',12)]));
+    else if(x<.5)ad(s,voxPick('pre',prev));
+    if(hist.includes(order[pos]))ad(s,pk(cd('REP',8)));
+    if(Math.random()<.5)ad(s,pk(cd('CON',30)));
+  }
+  return s;
+}
+function composeIntro(nxt){
+  const s=[],tt=ttl(nxt);
+  if(tt&&Math.random()<.85){
+    const f=pk(cd('INT',20));
+    if(f){s.push(f,tt);const a=art(nxt);if(a&&Math.random()<.5){const g=pk(cd('ART',12));if(g)s.push(g,a)}return s}
+  }
+  ad(s,voxPick('intro',nxt));
+  return s;
+}
+const sayable=s=>s.replace(/\b1\.2\b/g,'uno punto dos').replace(/\bFM\b/g,'efe eme');
+function toSegs(items){
+  const out=[];let buf='';
+  const fl=()=>{if(buf.trim())out.push({t:sayable(buf.trim().replace(/,$/,'.'))});buf=''};
+  items.forEach((it,i)=>{
+    const nx=items[i+1],o=typeof it==='object';
+    if(!o&&VOX[it]){fl();out.push({a:VOX[it]});return}
+    const s=o?it.s:TXT[it];if(!s||document.hidden)return;
+    if(o)buf+=s+((typeof nx==='string'&&/^ART-/.test(nx))?', ':'. ');
+    else if(/^(INT|OUT|ART)-/.test(it))buf+=s+' ';
+    else buf+=(/[.!?:,]$/.test(s)?s:s+'.')+' ';
+  });
+  fl();return out;
+}
+async function playSegs(segs){
+  const tok=++voxTok;
+  for(const g of segs){
+    if(tok!==voxTok)return;
+    if(g.a)await new Promise(r=>{const a=new Audio(g.a);curVox=a;a.onended=a.onerror=()=>r();a.play().catch(()=>r())});
+    else if(!document.hidden)await say(g.t,true);
+  }
+  curVox=null;
+}
+async function sayK(kind,t,txt){
+  if(!dj)return;
+  const nxt=tracks[order[pos]]||t,q=kind==='pre'?composePre(t,nxt,t===null):composeIntro(t);
+  if(!q.length)return;
+  sayId++;speechSynthesis.cancel();
+  await playSegs(toSegs(q));
+}
+/* ---- no apagar la radio con la pantalla apagada ---- */
+let want=false,wd=null;
+const canTalk=()=>dj&&(!document.hidden||Object.keys(VOX).length>0);
+function quickNext(){stopSay();if(!tracks.length)return;pos=(pos+1)%order.length;playIdx(order[pos],true)}
+const armWatch=()=>{clearTimeout(wd);wd=setTimeout(()=>{if(au.paused&&want)quickNext()},40000)};
+function onEnded(){if(!canTalk()){quickNext();return}armWatch();goNext(true)}
+function fadeTo(v){
+  if(document.hidden){au.volume=v;return}
+  const s=au.volume;let k=0;const id=setInterval(()=>{k++;au.volume=Math.min(1,Math.max(0,s+(v-s)*k/20));if(k>=20)clearInterval(id)},60);
+}
+au.addEventListener('loadstart',()=>clearTimeout(wd));
+au.addEventListener('playing',()=>{want=true});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)return;
+  speechSynthesis.cancel();
+  au.volume=$('#vol').value/100;
+  if(want&&au.paused&&cur>=0&&!Object.keys(VOX).length)quickNext();
+});
+if('mediaSession' in navigator){
+  au.addEventListener('play',()=>navigator.mediaSession.playbackState='playing');
+  au.addEventListener('pause',()=>navigator.mediaSession.playbackState='paused');
+}
+$('#play').addEventListener('click',()=>{
+  want=!au.paused||busy;
+  if(!want&&au.paused&&cur>=0&&dj&&!busy&&Math.random()<.5){const c=pk(cd('BYE',6));if(c)playSegs(toSegs([c]))}
+});
+async function sleepNow(){
+  $('#sleep').value='0';const v=$('#vol').value/100;
+  if(!au.paused&&dj&&!document.hidden){const c=pk(cd('BYE',6));if(c){au.volume=v*.25;await playSegs(toSegs([c]))}}
+  if(!document.hidden)for(let k=0;k<25;k++){au.volume=Math.max(0,au.volume-v/25);await wait(160)}
+  want=false;au.pause();stopSay();note('😴 Radio apagada por el temporizador');
+}
+/* estilo automatico por horario */
+const AUTOS={manana:'energico',tarde:'energico',noche:'nocturno',madrugada:'nocturno'},ab=()=>curBlock()==='todo'?hourBlock():curBlock();
+STYLES.auto={get r(){return STYLES[AUTOS[ab()]].r},get p(){return STYLES[AUTOS[ab()]].p}};
+if(!ST.styleName){styleName='auto';$('#style').value='auto'}
+
+/* ===== v6: recordar donde te quedaste ===== */
+const disp=t=>{const s=spk(t);return{t:s.t||cleanT(t.title)||t.title,a:s.a||(t.artist&&!/MP3_/i.test(t.artist)?t.artist:'')}};
+let restoring=false,lastSave=0;
+function showTrack(i){
+  const t=tracks[i],d=disp(t);cur=i;
+  au.src=t.url;$('#now').textContent=d.t;$('#art').textContent=d.a||'';
+  const f=(88+(i*7.3)%19.9).toFixed(1);$('#freq').textContent=f+' FM';$('#needle').style.left=(5+((f-88)/20)*88)+'%';
+  $('#fav').classList.toggle('on',!!FAV[t.name]);
+}
+function saveState(){
+  const t=tracks[cur];if(!t||restoring)return;
+  try{localStorage.setItem('ficti-state',JSON.stringify({name:t.name,t:au.currentTime||0,vol:+$('#vol').value,shuf:shuffle,dj,fo:favOnly}))}catch(e){}
+}
+au.addEventListener('timeupdate',()=>{if(Date.now()-lastSave>3000){lastSave=Date.now();saveState()}});
+['pause','loadstart'].forEach(e=>au.addEventListener(e,saveState));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState()});
+addEventListener('pagehide',saveState);
+$('#vol').addEventListener('change',saveState);
+['#shuf','#dj','#favonly'].forEach(i=>$(i).addEventListener('click',()=>setTimeout(saveState,0)));
+au.addEventListener('playing',()=>{if(/^↩️/.test($('#toast').textContent))$('#toast').textContent=''});
+function restoreState(){
+  let s=null;try{s=JSON.parse(localStorage.getItem('ficti-state')||'null')}catch(e){}
+  if(!s)return false;
+  if(s.vol!=null){$('#vol').value=s.vol;au.volume=s.vol/100}
+  if(s.shuf===false){shuffle=false;$('#shuf').classList.remove('on')}
+  if(s.dj===false){dj=false;$('#dj').classList.remove('on')}
+  if(s.fo){favOnly=true;$('#favonly').classList.add('on')}
+  const i=tracks.findIndex(t=>t.name===s.name);
+  if(i<0)return false;
+  restoring=true;
+  makeOrder();showTrack(i);pos=order.indexOf(i);
+  au.addEventListener('loadedmetadata',()=>{if(s.t>2&&s.t<(au.duration||1e9)-3)au.currentTime=s.t;restoring=false},{once:true});
+  setTimeout(()=>{restoring=false},4000);
+  $('#toast').textContent='↩️ Toca ▶ para seguir donde te quedaste ('+Math.floor(s.t/60)+':'+String(Math.floor(s.t%60)).padStart(2,'0')+')';
+  return true;
+}
+DB.then(d=>{if(!d)$('#saved').textContent='⚠️ Este navegador no permite guardar canciones: tendrás que cargarlas cada vez'});
+
+/* ===== v7: eurobeat aparte, seleccion multiple y mezcla sin rachas ===== */
+const EB2=new RegExp("initial d|inital d|initiald|eurobeat|dave rodgers|a-one|ace warrior|dusty|dream fighters|ken martin|nuage|larabelle|stop limit|wildside|delta force|hotblade|rich hard|virginelle|lolita|mega nrg|densha de d|sega gt|rave racer|mf ghost|break out fire|fireball|fire on the beat|killing my love|lonely night|ban ban|heart.?breaker|mad desire|take me back to tokyo|burn into the beat|full metal cars|frontal impact|spirit of the night|manuel -|daniel -|jager|leo river|matt land|thank you arigato|red ferrari|speedway|wheelpower|saving the world|tearful eyes|what people say|tokyo girls|japanese lover|kosmic woofer|gas gas gas|never say never|extended mix|claire deny|veronica sales|annalise|d.angello|all night forever|like a thunder|light your fire|don.t let me down|love as a weapon|too fast for love|crazy little love|denise|bye bye girl|come to my arms",'i');
+ICON.euro='🏎️';BL.euro=['🏎️ Eurobeat','Initial D y pura velocidad'];
+let euroPct=(x=>x==null?20:+x)(ld('ficti-euro').p);
+function blocksOf(t){
+  if(OV[t.name])return OV[t.name];
+  if(t._b)return t._b;
+  const n=norm(t.name||t.title);
+  if(RX2.fx.test(n))return t._b=[];
+  if(EB2.test(n))return t._b=['euro'];
+  const r=['manana','tarde','noche','madrugada'].filter(k=>RX2[k].test(n));
+  return t._b=r.length?r:['tarde','madrugada'];
+}
+const shf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const eo=i=>{const b=blocksOf(tracks[i]);return b.includes('euro')&&!b.includes('noche')};
+const fk=i=>{const t=tracks[i];return t._fk!==undefined?t._fk:(t._fk=eo(i)?'euro':(grp(t)||blocksOf(t)[0]||''))};
+const ak=i=>{const t=tracks[i];return t._ak!==undefined?t._ak:(t._ak=(spk(t).a||'').toLowerCase())};
+function spread(w){
+  const out=[],rest=w.slice();
+  while(rest.length){
+    let k=0;
+    for(let j=0;j<Math.min(rest.length,40);j++){
+      const a=rest[j],l1=out[out.length-1],l2=out[out.length-2];
+      const same=l1!==undefined&&(a===l1||(ak(a)&&ak(a)===ak(l1))),run=l2!==undefined&&fk(a)&&fk(a)===fk(l1)&&fk(a)===fk(l2);
+      if(!same&&!run){k=j;break}
+    }
+    out.push(rest.splice(k,1)[0]);
+  }
+  return out;
+}
+function makeOrder(){
+  const bk=curBlock(),all=tracks.map((_,i)=>i).filter(i=>!BAN[tracks[i].name]);
+  let idx=all.filter(i=>favOnly?FAV[tracks[i].name]:(bk==='todo'||blocksOf(tracks[i]).includes(bk)));
+  if(!favOnly&&(bk==='noche'||bk==='todo')){
+    const E=all.filter(eo),N=idx.filter(i=>!eo(i));
+    if(E.length&&N.length>=3){const p=euroPct/100,take=p>=1?E.length:Math.min(E.length,Math.round(p*N.length/(1-p)));shf(E);idx=N.concat(E.slice(0,take))}
+    else if(E.length&&bk==='noche')idx=N.concat(E);
+  }
+  if(idx.length<3)idx=all;
+  const w=[];idx.forEach(i=>{w.push(i);if(shuffle&&!favOnly&&FAV[tracks[i].name])w.push(i)});
+  order=shuffle?spread(shf(w)):w;
+  pos=order.indexOf(cur);updateMood(idx.length);
+}
+/* seleccion multiple */
+let selMode=false;const SEL=new Set();
+const selUpd=()=>{$('#selcount').textContent=SEL.size+' seleccionadas'};
+const matches=()=>{const q=norm($('#q').value||'').trim(),inSet=new Set(order);return tracks.map((_,i)=>i).filter(i=>q?norm(tracks[i].name).includes(q):inSet.has(i))};
+function rebuild(){
+  $('#count').textContent=tracks.length+' canciones';
+  const L=$('#list');L.innerHTML='';
+  if(!tracks.length){L.innerHTML='<div class="empty">Sube tu carpeta o zip con canciones y empieza la radio.</div>';return}
+  const q=norm($('#q').value||'').trim();
+  if(!q||!order.length)makeOrder();
+  const inSet=new Set(order);let n=0;
+  tracks.forEach((t,i)=>{
+    if(!(q?norm(t.name).includes(q):inSet.has(i)))return;
+    if(++n>150)return;
+    const d=document.createElement('div'),s=document.createElement('span'),b=document.createElement('span');
+    d.className='it'+(i===cur?' cur':'')+(BAN[t.name]?' ban':'');s.className='tt';b.className='bk';
+    const lab=()=>s.textContent=(FAV[t.name]?'⭐ ':'')+(disp(t).a?disp(t).a+' – ':'')+disp(t).t;lab();
+    if(selMode){
+      const cb=document.createElement('input');cb.type='checkbox';cb.checked=SEL.has(t.name);
+      cb.onchange=()=>{cb.checked?SEL.add(t.name):SEL.delete(t.name);selUpd()};
+      s.onclick=()=>{cb.checked=!cb.checked;cb.onchange()};
+      const tg=document.createElement('span');tg.style.cssText='font-size:12px;opacity:.7';tg.textContent=blocksOf(t).map(k=>ICON[k]).join('');
+      d.append(cb,s,tg);L.appendChild(d);return;
+    }
+    s.onclick=()=>{stopSay();pos=order.indexOf(i);playIdx(i,false)};
+    const chip=(ic,on,f)=>{const e=document.createElement('button');e.textContent=ic;e.className=on?'on':'';e.onclick=ev=>{ev.stopPropagation();f();e.classList.toggle('on')};b.appendChild(e)};
+    Object.keys(ICON).forEach(k=>chip(ICON[k],blocksOf(t).includes(k),()=>{setOV(t,k);t._fk=undefined}));
+    chip('⭐',FAV[t.name],()=>{FAV[t.name]?delete FAV[t.name]:FAV[t.name]=1;sv();lab()});
+    chip('🚫',BAN[t.name],()=>{BAN[t.name]?delete BAN[t.name]:BAN[t.name]=1;sv();d.classList.toggle('ban')});
+    d.append(s,b);L.appendChild(d);
+  });
+  if(n>150){const m=document.createElement('div');m.className='empty';m.textContent='Mostrando 150 de '+n+'. Usa el buscador o "Todos los resultados".';L.appendChild(m)}
+}
+$('#selmode').onclick=e=>{selMode=!selMode;e.target.classList.toggle('on',selMode);$('#selbar').hidden=!selMode;if(!selMode)SEL.clear();selUpd();rebuild()};
+$('#selall').onclick=()=>{matches().forEach(i=>SEL.add(tracks[i].name));selUpd();rebuild()};
+$('#selnone').onclick=()=>{SEL.clear();selUpd();rebuild()};
+$('#selfav').onclick=()=>{SEL.forEach(n=>{FAV[n]=1});sv();note('⭐ '+SEL.size+' marcadas como favoritas');makeOrder();rebuild()};
+$('#selban').onclick=()=>{SEL.forEach(n=>{BAN[n]=1});sv();note('🚫 '+SEL.size+' ocultadas');SEL.clear();selUpd();makeOrder();rebuild()};
+$('#selgo').onclick=()=>{
+  const act=$('#selact').value,b=$('#selblk').value;let n=0,sk=0;
+  tracks.forEach(t=>{
+    if(!SEL.has(t.name))return;
+    let c=blocksOf(t).slice();
+    if(act==='move')c=[b];else if(act==='add'){if(!c.includes(b))c.push(b)}else c=c.filter(x=>x!==b);
+    if(!c.length){sk++;return}
+    OV[t.name]=c;t._b=c;t._fk=undefined;n++;
+  });
+  try{localStorage.setItem('ficti-bk',JSON.stringify(OV))}catch(e){}
+  note('✅ '+n+' canciones actualizadas'+(sk?' ('+sk+' sin cambio: no pueden quedar sin bloque)':''));
+  SEL.clear();selUpd();makeOrder();rebuild();
+};
+$('#euro').value=euroPct;
+$('#euro').onchange=e=>{euroPct=+e.target.value;try{localStorage.setItem('ficti-euro',JSON.stringify({p:euroPct}))}catch(x){}makeOrder();rebuild()};
+$('#bkx').onclick=()=>{const x=$('#bk');x.value=JSON.stringify({OV,FAV,BAN,mode,styleName,voiceName,djEvery,euroPct});x.select();try{navigator.clipboard.writeText(x.value);note('Copiado: guárdalo en tus notas')}catch(e){}};
+const _bi=$('#bki').onclick;
+$('#bki').onclick=()=>{_bi();try{const d=JSON.parse($('#bk').value);if(d.euroPct!=null){euroPct=+d.euroPct;$('#euro').value=euroPct;localStorage.setItem('ficti-euro',JSON.stringify({p:euroPct}));makeOrder();rebuild()}}catch(e){}};
+
+/* ===== v8: clasificacion por genero + energia + momento del dia (maximo 2 horarios) ===== */
+const LB={M:'manana',T:'tarde',N:'noche',D:'madrugada'},lc=s=>[...s].map(c=>LB[c]);
+BL.manana=['☀️ Mañana','Luminosa, funky y con ritmo'];BL.tarde=['🌤️ Tarde','Energía: rock, metal y baile'];
+BL.noche=['🌙 Noche','Atmósfera, nostalgia y neón'];BL.madrugada=['🌌 Madrugada','Envolvente y melancólica'];
+const hs=s=>{let x=5381;for(let i=0;i<s.length;i++)x=(x*33+s.charCodeAt(i))>>>0;return x};
+/* Bad Bunny: horario por cancion, en el mismo orden que BBT */
+const BBB='TN TN ND DN MT ND ND TN TN TN DN TN ND TN TN TN ND TN TN MT MT ND MT MT ND DN TN TN DN TN TN ND TN DN DN ND DN ND DN MT MT MT DN DN MT TN'.split(' ');
+/* canciones concretas (soundtracks y favoritas) */
+const EX=[];
+const addX=(art,list)=>list.split(';').forEach(s=>{const [t,b]=s.split(':');EX.push([new RegExp((art?'(?=.*'+art+')':'')+'(?=.*'+t+')','i'),b])});
+addX('noisia','virility advert:MT;under watch:TN;trace elements:ND;threatened:MT;the trade:TN;the order:ND;swallowed:ND;secret world:ND;road collapse:MT;remember us:ND;poison theme:TN;mundus theme:TN;mixing room:TN;merry go round:MT;mean dick:MT;mass recall:MT;hunter theme:MT;home truths:ND;grave calling:TN;factory front:MT;eyeless:MT;distrust theme:TN;disoriented:ND;crush him:MT;better half:ND;barbas theme:TN;bad vibes:TN;arcade machine:MT');
+addX('combichrist','zombie fistfight:T;what the fuck is wrong:T;throat full of glass:TN;sequential one:MT;pull the pin:T;no redemption:TN;never surrender:MT;media riot:MT;age of mutation:T;all pain is gone:TN;buried alive:TN;deathbed:ND;clouds of war:T;declamation:TN;empty:ND;electrohead:MT;falling apart:ND;feed the fire:MT;follow the trail:T;gimme deathrace:MT;gotta go:M;how old is your soul:ND;i know what i am doing:MT');
+addX('','bury the devil:T;subhuman:T;devil trigger:MT;devils never cry:TN;the time has come:T;blackened angel:T;sworn through swords:T;shall never surrender:TN;lock (and|&) load:MT;forza del destino:TN;crimson cloud:TN;nelo angelo|ultra violet:NT;public enemy:MT;divine hate:T;bury the light:TN;dante.s office|hells battle:T;vergil battle:TN;taste the blood:T;rosa pastel:MN;tiene espinas:TN;cosmic girl:MT;mystical composer:TN;dance in the memories:ND');
+addX('earth','september:MT');
+[['^track (50|47|46)\\b','TN'],['^track (42|31|30|28|23|20|15|12|0?8)\\b','T'],['^track (40|11)\\b','MT']].forEach(([r,b])=>EX.push([new RegExp(r,'i'),b]));
+/* estilo / estado de animo; si hay varias opciones se reparte por cancion para que un artista no quede todo en el mismo horario */
+const CL=[
+ [/\b(amor|corazon|lagrimas|llorar|llanto|sufro|sufrir|duele|olvidar|olvido|extrano|extranar|soledad|beso|besos|adios|perdon|nostalgia|triste|ausencia|herida|herido)\b|dueles|desvelado|fantasmas|invisible|malherido|prisionero|traicion|mentia|razones|vida ingrata|tragos de amargo|prometiste|vuelve por favor|tu falta de querer|ya no se que hacer|solo estoy sobreviviendo|caminamos|de hielo|hola karma|insaciable|nadie como tu|mis sentimientos|quedate esta noche|ritmo y decepcion|hombre con alas|habla tu espejo|el balcon de paul|inventame|arrullo de estrellas|aire soy|mirada de nylon/,['ND']],
+ [/\b(baila|bailar|fiesta|rumba|sabroso|sabrosa|party|gozar|sonidero|tropical|menea|perreo)\b/,['MT']],
+ [/plastic love|mai yamane|taeko ohnuki|tomoko aran|asphalt lady|crystal city|meiko nakahara/,['ND']],
+ [/yurie kokubu|junko ohashi|kaoru akimoto|mariya takeuchi|yasuha|omega tribe|kiyotaka|eigo disco|kirameki|futari no natsu|takanaka|kadomatsu|\banri\b|hidden afro|airport lady|funky kitchen|scat beat|spicy madonna|flyers|back to the funk|jinsei wa showtime|yes release tour|stepper|mayonaka|kaerimichi|shiawase|nanahoshi|sparkling night|private beach|dress down|flyday chinatown/,['MN','ND']],
+ [/chic -|le freak|michael jackson|earth.{0,2} wind|jamiroquai|oliver cheatham|give me the night|get down saturday|love is in the air|fitness funk|sweet groove|catch a vibe|dancehall magic|good egg galaxy|super bell hill|mario galaxy|give me sunshine|sun in the rain|summer suspicion|barflies|natural girl|rainbow/,['MT']],
+ [/natalia lafourcade|julieta venegas|caloncho|belanova|miranda|josean log|alan sutton|hello seahorse|sin bandera|miguel bose|ximena sarinana|chicle de menta|beiby|jarabe de palo|cuarteto de nos|cafe tacvba/,['MN','MT']],
+ [/mon laferte|carla morrison|esteman|\bzoe\b|bunbury|bunkers|heroes del silencio|amor completo/,['ND']],
+ [/caifanes|jaguares|enjambre|fobia|leon larregui/,['TN','ND']],
+ [/devil may cry|\bdmc\b|noisia|combichrist|linkin park|techno syndrome|mortal kombat|undertale|metallic madness|kamen rider|marvel rivals|critical health|final showdown|yakuza|battle|blade|razor|daft punk|hard boiled|bacterium|inazuma|diamond dust|bust the future|d6 aa|hot hot|surviveration|saturday night survival/,['TN','T']],
+ [/umbrella|big girls cry|smash mouth|believer|ghostbusters|hey pachuco|mugzy|zip gun|diga diga|big time operator|jumpin|king of swing|pinstripe|besame mucho|pitbull|afrojack|don omar|wisin|vico c|proyecto uno|el tiburon|santa fe klan|tito double p|milo j|dancehall/,['MT','TN']],
+ [/angeles azules|bronco|banda|frontera|intocable|aaron y su grupo|ramon ayala|bobby pulido|cumbia|salsa|reggae|fuerza regida|yahritza|socios del ritmo|cadillacs|ninote|matraca|grupo niche|bukis|temerarios|cadetes|bryndis|sonora|willie colon|celia cruz|acosta|juan gabriel|raymix|maria daniela|mojado|pesado|rayos laser|canaveral|los daniels|chachacha|bellakath|pericos|enanitos verdes|soda stereo|5a estacion|arjona|marcos menchaca|labios rotos|\bdld\b|kurt/,['MT','TN','ND']],
+ [/[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/,['TN','MT','ND','T']]
+];
+const FALL=['MT','TN','ND'];
+function cls(t){
+  const n=norm(t.name||t.title),bi=bbIdx(t);
+  if(RX2.fx.test(n))return{b:[],w:'Efecto de sonido (sin horario)'};
+  if(bi)return{b:lc(BBB[bi-1]),w:'Bad Bunny: según el ambiente de la canción'};
+  for(const [r,c] of EX)if(r.test(n))return{b:lc(c),w:'Canción identificada (soundtrack o favorita)'};
+  if(EB2.test(n))return{b:['euro'],w:'Eurobeat'};
+  for(let i=0;i<CL.length;i++){const [r,cs]=CL[i];if(r.test(n))return{b:lc(cs[hs(n)%cs.length]),w:i<2?'Estado de ánimo del título':'Artista o estilo'}}
+  return{b:lc(FALL[hs(n)%FALL.length]),w:'Sin regla: repartida'};
+}
+function blocksOf(t){
+  if(OV[t.name])return OV[t.name];
+  if(t._b)return t._b;
+  return t._b=cls(t).b;
+}
+</script>
+</body>
+</html>
